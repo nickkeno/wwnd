@@ -132,6 +132,35 @@ tr.goal td{font-weight:500;color:var(--mute)}
 .tag.w{background:color-mix(in srgb,#22c55e 22%,transparent)}
 .ev.next{background:var(--soft);border-radius:12px;padding-inline:10px;border-color:transparent}
 .ev.past{opacity:.6}
+.big{display:flex;align-items:baseline;gap:12px;margin-top:16px;flex-wrap:wrap}
+.big b{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:72px;line-height:.9;font-variant-numeric:tabular-nums}
+.big span{color:var(--mute);font-size:15px}
+.stat.rs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stat.rs .tg{padding:10px}
+.stat.rs .tg b{font-size:28px}
+.stat.rs .tg span{font-size:13px;line-height:1.25;display:block}
+.wt{font-size:14px;color:var(--mute);margin:10px 0 0}
+.wt b{color:var(--ink);font-weight:600}
+.mt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.mt b{display:block;line-height:1.3;font-weight:600}
+.mt b i{font-style:normal;color:var(--mute);font-weight:500}
+.mt .how{display:block;font-size:15px;color:var(--mute);margin-top:2px}
+.mt .how.todo{color:var(--stInk)}
+.mt .r{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:22px;line-height:1;min-width:2.1em;text-align:center;border-radius:8px;padding:7px 8px}
+.mt .r.W{background:color-mix(in srgb,#22c55e 24%,transparent);color:#4ade80}
+.mt .r.L{background:color-mix(in srgb,#f43f5e 22%,transparent);color:#fb7185}
+.mt .r.P{background:var(--soft);color:var(--mute);font:600 14px Barlow,sans-serif;padding:8px 10px}
+.mform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.mform label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
+.mform input,.mform select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:600 16px Barlow,sans-serif;padding:0 10px}
+.mform input:focus,.mform select:focus{outline:none;border-color:var(--ink)}
+.mform .full,.mform .seg,.mform .row2{grid-column:1/-1}
+.mform .seg{background:var(--bg)}
+.mform .seg button[data-res=W][aria-pressed=true]{background:color-mix(in srgb,#22c55e 30%,#17191f)}
+.mform .seg button[data-res=L][aria-pressed=true]{background:color-mix(in srgb,#f43f5e 28%,#17191f)}
+.mform .row2{display:flex;gap:8px}
+.mform .row2 .btn{flex:1}
+.mform [hidden]{display:none}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:4}
 nav.tabs div{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600;min-height:56px}
@@ -203,12 +232,15 @@ footer{margin-top:30px;font-size:14px;color:var(--mute)}
 
 <!-- SCHEDULE -->
 <section class="view" id="v-schedule" hidden>
-  <div class="seg" id="lvl" role="group" aria-label="Team">
-    <button type="button" data-lvl="V" aria-pressed="true">Varsity</button>
-    <button type="button" data-lvl="JV" aria-pressed="false">JV</button>
+  <div class="seg" id="lvl" role="group" aria-label="Show">
+    <button type="button" data-lvl="V" aria-pressed="true">Team schedule</button>
+    <button type="button" data-lvl="R" aria-pressed="false">Louie's record</button>
   </div>
-  <div id="sched"></div>
-  <p class="note">Boys wrestling, 2026–27, times Central. As of Dec 3, 2026.</p>
+  <div id="schedWrap">
+    <div id="sched"></div>
+    <p class="note">Varsity boys wrestling, 2026–27, times Central. As of Dec 3, 2026.</p>
+  </div>
+  <div id="rec" hidden></div>
 </section>
 
 </main>
@@ -264,10 +296,12 @@ function targets(T,lb,mode,cutLb){
   const W=lb*.4536, wi=mode==='weighin', eff=Math.max(0,(T-15)/60);
   const rate=Math.min(1000,12*W);
   const cap=T<20?Math.min(W*2,180):rate*eff+120;
+  // Ongoing hourly need while waiting: daily maintenance for body size (Holliday-Segar), x1.5 for a warm gym and warm-ups.
+  const hourly=1.5*(W<=20?50*W:1500+20*(W-20))/24;
   let need, full=0;
-  if(wi&&cutLb>0){full=cutLb*.4536*1500;need=full}
-  else if(wi)need=W*6+(T>=120?W*4:0);
-  else need=W*5;
+  const base=(wi?W*6+(T>=120?W*4:0):W*5)+hourly*eff;
+  if(wi&&cutLb>0){full=cutLb*.4536*1500;need=Math.max(full,base)}
+  else need=base;
   const ml=Math.min(need,cap);
   const oz=Math.max(4,r2(ml/29.57));
   const L=oz*29.57/1000;
@@ -490,24 +524,14 @@ const V=[
 ['2027-02-13','9:00 AM','IHSAA Semi-State','A','East Chicago Central HS'],
 ['2027-02-19','5:00 PM','IHSAA State Finals, day 1','A',''],
 ['2027-02-20','9:00 AM','IHSAA State Finals, day 2','A','']];
-const JV=[
-['2026-11-21','9:00 AM','Roland Beckham Fall Invitational','A','Calumet New Tech HS'],
-['2026-11-24','6:30 PM','Portage','H','Crown Point HS (Main Gym)'],
-['2026-12-02','6:30 PM','LaPorte','A','LaPorte HS'],
-['2026-12-09','6:30 PM','Chesterton','H','Crown Point HS'],
-['2026-12-12','9:00 AM','Beat the Streets Invitational','A',''],
-['2026-12-17','6:30 PM','Lake Central','H','Crown Point HS'],
-['2026-12-22','8:00 AM','New Prairie Super Duals','A','New Prairie HS'],
-['2026-12-22','9:00 AM','New Prairie Invite','A','New Prairie HS'],
-['2026-12-30','8:00 AM','Twin Lakes Invitational','A','Twin Lakes HS'],
-['2027-01-06','6:30 PM','Merrillville','A','Merrillville HS'],
-['2027-01-09','9:00 AM','Lake County Invite','A','Merrillville HS'],
-['2027-01-13','6:30 PM','Michigan City','A','Michigan City HS'],
-['2027-01-20','6:30 PM','Valparaiso','H','Crown Point HS'],
-['2027-01-23','9:00 AM','Hobart Invitational (FR)','A','Hobart HS']];
 function renderSched(){
+  if(st.lvl!=='R')st.lvl='V';
   document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lvl===st.lvl));
-  const list=st.lvl==='V'?V:JV, today=localDate();
+  const isRec=st.lvl==='R';
+  $('schedWrap').hidden=isRec;$('rec').hidden=!isRec;
+  $('hdr').textContent=isRec?'Louie Keneson · 113':'Crown Point schedule';
+  if(isRec){renderRec();return}
+  const list=V, today=localDate();
   const nextI=list.findIndex(e=>e[0]>=today);
   let html='',mon='';
   list.forEach((e,i)=>{
@@ -519,6 +543,101 @@ function renderSched(){
     html+=`<div class="ev${cls}"><div class="dt">${d.getDate()}<small>${d.toLocaleDateString(undefined,{weekday:'short'})}</small></div><div><b>${e[2]}</b><span>${e[1]} · ${vs}${e[4]?' · '+e[4]:''}</span>${i===nextI?'<span style="color:var(--ink);font-weight:600">Next up</span>':''}</div>${e[5]?`<span class="tag w">${e[5]}</span>`:`<span class="tag">${vs}</span>`}</div>`;
   });
   $('sched').innerHTML=html;
+}
+
+/* ---------- Louie's record: saved on this phone only ---------- */
+const MKEY='wwnd.matches';
+// Built-in results (from IndianaMat). New ones added here reach every phone on the next update; each is added once.
+const SEED=[
+  {id:'s1',n:1,d:'2026-11-24',ev:'Portage dual',opp:'Brody Conrad',sch:'Portage',res:'W',how:'Dec',us:12,them:10,tm:''},
+  {id:'s2',n:2,d:'2026-11-28',ev:'RAF National High School Duals',opp:'Shea Colleran',sch:'Immaculate Conception Catholic Prep, IL',res:'W',how:'Dec',us:4,them:1,tm:''},
+  {id:'s3',n:3,d:'2026-11-28',ev:'RAF National High School Duals',opp:'Jhakai Roller',sch:'Cleveland, TN',res:'L',how:'Dec',us:9,them:11,tm:''},
+  {id:'s4',n:4,d:'2026-11-28',ev:'RAF National High School Duals',opp:'Crue Hatchell',sch:'Marist, IL',res:'W',how:'TF',us:18,them:3,tm:'3:39'},
+  {id:'s5',n:5,d:'2026-12-02',ev:'LaPorte dual',opp:'Lane Strefling',sch:'LaPorte',res:'W',how:'TF',us:15,them:0,tm:'2:00'}];
+let M=null;try{M=JSON.parse(localStorage.getItem(MKEY))}catch(e){}
+if(!Array.isArray(M))M=[];
+let seen=[];try{seen=JSON.parse(localStorage.getItem('wwnd.mseen'))||[]}catch(e){}
+const saveM=()=>{try{localStorage.setItem(MKEY,JSON.stringify(M));localStorage.setItem('wwnd.mseen',JSON.stringify(seen))}catch(e){}};
+{const fresh=SEED.filter(s=>!seen.includes(s.id));if(fresh.length){fresh.forEach(s=>{if(!M.some(x=>x.id===s.id))M.push({...s});seen.push(s.id)});saveM()}}
+let editM=null, draftRes='';
+const HOW={Dec:'Decision',MD:'Major decision',TF:'Tech fall',Fall:'Fall (pin)',FF:'Forfeit',Inj:'Injury default',DQ:'Disqualification'};
+const SHORT={Dec:'Dec',MD:'Major dec',TF:'Tech fall',Fall:'Fall',FF:'Forfeit',Inj:'Injury default',DQ:'DQ'};
+const scored=h=>h==='Dec'||h==='MD'||h==='TF';
+const timed=h=>h==='Fall'||h==='TF';
+const hasPts=m=>scored(m.how)&&m.us!==''&&m.them!=='';
+const byBout=(a,b)=>a.d<b.d?-1:a.d>b.d?1:a.n-b.n;
+function howText(m){
+  if(!m.res)return '';
+  let s=SHORT[m.how]||'';
+  if(hasPts(m))s+=` ${m.us}–${m.them}`;
+  if(timed(m.how)&&m.tm)s+=m.how==='Fall'?` ${m.tm}`:` (${m.tm})`;
+  return s;
+}
+function fmtTime(v){const d=String(v).replace(/\D/g,'').slice(0,4);return d.length>=3?`${Number(d.slice(0,-2))}:${d.slice(-2)}`:d}
+function mForm(m){
+  const evs=[...new Set([...M.map(x=>x.ev),...V.filter(e=>e[0]<=localDate()).map(e=>e[2])])].filter(Boolean);
+  draftRes=m.res||'';
+  return `<div class="mform" id="mform">
+    <div class="seg" role="group" aria-label="Result"><button type="button" data-res="W" aria-pressed="${draftRes==='W'}">Win</button><button type="button" data-res="L" aria-pressed="${draftRes==='L'}">Loss</button></div>
+    <label class="full">Opponent<input id="mOpp" value="${esc(m.opp||'')}" placeholder="First and last name" autocomplete="off" autocapitalize="words"></label>
+    <label>School<input id="mSch" value="${esc(m.sch||'')}" placeholder="School" autocapitalize="words"></label>
+    <label>How<select id="mHow">${Object.entries(HOW).map(([k,v])=>`<option value="${k}"${(m.how||'Dec')===k?' selected':''}>${v}</option>`).join('')}</select></label>
+    <label id="lUs">Louie's points<input id="mUs" type="number" inputmode="numeric" min="0" max="40" value="${esc(m.us??'')}"></label>
+    <label id="lThem">Opponent's points<input id="mThem" type="number" inputmode="numeric" min="0" max="40" value="${esc(m.them??'')}"></label>
+    <label id="lTm">Time<input id="mTm" inputmode="numeric" placeholder="1:43" value="${esc(m.tm||'')}"></label>
+    <label>Date<input id="mD" type="date" value="${esc(m.d||localDate())}"></label>
+    <label class="full">Event<input id="mEv" list="evList" value="${esc(m.ev||'')}" placeholder="Tournament or dual"></label>
+    <datalist id="evList">${evs.map(e=>`<option value="${esc(e)}">`).join('')}</datalist>
+    <div class="row2"><button class="btn ink" type="button" data-msave="${esc(m.id||'')}">Save</button><button class="btn plain" type="button" data-mcancel>Cancel</button>${m.id?`<button class="btn plain" type="button" data-mdel="${esc(m.id)}">Delete</button>`:''}</div>
+  </div>`;
+}
+function syncForm(){
+  const h=$('mHow')?.value;if(!h)return;
+  $('lUs').hidden=$('lThem').hidden=!scored(h);
+  $('lTm').hidden=!timed(h);
+  $('lTm').firstChild.textContent=h==='Fall'?'Pin time':'Time (optional)';
+}
+function renderRec(){
+  const done=M.filter(m=>m.res).sort(byBout);
+  const W=done.filter(m=>m.res==='W'), L=done.filter(m=>m.res==='L');
+  const pct=done.length?Math.round(W.length/done.length*100):null;
+  const bonus=W.filter(m=>m.how==='Fall'||m.how==='TF'||m.how==='MD').length;
+  let pf=0,pa=0,nPts=0;done.forEach(m=>{if(hasPts(m)){pf+=+m.us;pa+=+m.them;nPts++}});
+  const mg=nPts?(pf-pa)/nPts:0;
+  let streak='–';
+  if(done.length){const last=done[done.length-1].res;let k=0;for(let i=done.length-1;i>=0&&done[i].res===last;i--)k++;streak=last+k}
+  const PL={Dec:['decision','decisions'],MD:['major','majors'],TF:['tech fall','tech falls'],Fall:['pin','pins'],FF:['forfeit','forfeits'],Inj:['injury default','injury defaults'],DQ:['DQ','DQs']};
+  const types=arr=>{const c={};arr.forEach(m=>c[m.how]=(c[m.how]||0)+1);return Object.keys(HOW).filter(k=>c[k]).map(k=>`${c[k]} ${PL[k][c[k]>1?1:0]}`).join(' · ')};
+  const tiles=[
+    [pct===null?'–':pct+'%','Win rate'],
+    [W.filter(m=>m.how==='Fall').length,'Pins'],
+    [W.length?Math.round(bonus/W.length*100)+'%':'–','Bonus-point wins'],
+    [pf||pa?`${pf}–${pa}`:'–','Points for–against'],
+    [nPts?(mg>=0?'+':'')+(Math.round(mg*10)/10):'–','Avg margin'],
+    [streak,'Streak']];
+  const todo=M.filter(m=>!m.res).length;
+  let html=`<div class="big"><b>${W.length}–${L.length}</b><span>2026–27 record${done.length?`, ${done.length} match${done.length>1?'es':''}`:''}</span></div>
+  <div class="stat rs">${tiles.map(([v,l])=>`<div class="tg"><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div>`;
+  if(W.length)html+=`<p class="wt"><b>Wins:</b> ${types(W)}</p>`;
+  if(L.length)html+=`<p class="wt"><b>Losses:</b> ${types(L)}</p>`;
+  if(todo)html+=`<p class="wt">${todo} match${todo>1?'es need':' needs'} a result. Tap ${todo>1?'one':'it'} to add the score.</p>`;
+  html+=`<div class="dayhead" style="margin-top:22px"><h3>Matches</h3><button class="plus" type="button" data-mnew aria-label="Add a match">+</button></div>`;
+  if(editM==='new')html+=mForm({d:localDate(),how:'Dec'});
+  const groups=[];
+  [...M].sort(byBout).reverse().forEach(m=>{const k=m.d+'|'+m.ev;let g=groups.find(x=>x.k===k);if(!g)groups.push(g={k,d:m.d,ev:m.ev,list:[]});g.list.unshift(m)});
+  groups.forEach(g=>{
+    const w=g.list.filter(m=>m.res==='W').length,l=g.list.filter(m=>m.res==='L').length;
+    html+=`<p class="month">${esc(fmtDay(g.d))} · ${esc(g.ev||'Match')}${w+l&&g.list.length>1?` · ${w}–${l}`:''}</p>`;
+    g.list.forEach(m=>{
+      if(editM===m.id){html+=mForm(m);return}
+      const vs=`Louie Keneson vs ${m.opp?esc(m.opp):'opponent'}${m.sch?` <i>(${esc(m.sch)})</i>`:''}`;
+      html+=`<button class="mt" type="button" data-medit="${esc(m.id)}"><span><b>${vs}</b><span class="how${m.res?'':' todo'}">${m.res?esc(howText(m)):'Tap to add result and score'}</span></span><span class="r ${m.res||'P'}">${m.res||'Add'}</span></button>`;
+    });
+  });
+  if(!M.length&&editM!=='new')html+=`<p class="wt">No matches yet. Tap + to add one.</p>`;
+  html+=`<p class="save">Saved on this phone only.</p>`;
+  $('rec').innerHTML=html;
+  syncForm();
 }
 
 /* ---------- tabs ---------- */
@@ -546,6 +665,30 @@ $('mode').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');i
 $('lvl').addEventListener('click',e=>{const b=e.target.closest('[data-lvl]');if(b){st.lvl=b.dataset.lvl;save();renderSched()}});
 document.addEventListener('click',e=>{
   if(e.target.closest('#useCut')){st.cut=cutFromLog();save();renderFuel();return}
+  /* Louie's record */
+  if(e.target.closest('[data-mnew]')){editM=editM==='new'?null:'new';renderRec();$('mOpp')?.focus();return}
+  const me=e.target.closest('[data-medit]');
+  if(me){editM=me.dataset.medit;renderRec();$('mform')?.scrollIntoView({block:'nearest'});return}
+  const rb=e.target.closest('[data-res]');
+  if(rb){draftRes=draftRes===rb.dataset.res?'':rb.dataset.res;document.querySelectorAll('#mform [data-res]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.res===draftRes));return}
+  if(e.target.closest('[data-mcancel]')){editM=null;renderRec();return}
+  const ms=e.target.closest('[data-msave]');
+  if(ms){
+    const how=$('mHow').value, num=v=>v===''?'':clamp(Math.round(Number(v)||0),0,40);
+    const rec={d:$('mD').value||localDate(),ev:$('mEv').value.trim(),opp:$('mOpp').value.trim(),sch:$('mSch').value.trim(),res:draftRes,how,
+      us:scored(how)?num($('mUs').value):'',them:scored(how)?num($('mThem').value):'',tm:timed(how)?fmtTime($('mTm').value):''};
+    if(ms.dataset.msave){const m=M.find(x=>x.id===ms.dataset.msave);if(m)Object.assign(m,rec)}
+    else M.push({id:Date.now().toString(36),n:Date.now(),...rec});
+    editM=null;saveM();renderRec();return;
+  }
+  const md=e.target.closest('[data-mdel]');
+  if(md){
+    const i=M.findIndex(x=>x.id===md.dataset.mdel);if(i<0)return;
+    const [m]=M.splice(i,1);lastDeleted={kind:'match',m,i};editM=null;saveM();renderRec();
+    $('toastMsg').textContent=`Deleted match${m.opp?' vs '+m.opp:''}`;$('toast').hidden=false;
+    clearTimeout(window.__wt);window.__wt=setTimeout(()=>{$('toast').hidden=true},5000);
+    return;
+  }
   const o=e.target.closest('[data-open]');
   if(o){openAdd=openAdd===o.dataset.open?null:o.dataset.open;renderWeight();const i=$('addLb');if(i)i.focus();return}
   if(e.target.closest('[data-cancel]')){openAdd=null;renderWeight();return}
@@ -568,7 +711,9 @@ document.addEventListener('click',e=>{
     clearTimeout(window.__wt);window.__wt=setTimeout(()=>{$('toast').hidden=true},5000);
   }
 });
-$('undo').addEventListener('click',()=>{if(lastDeleted){const {d,ent}=lastDeleted;LOG[d]=[...(LOG[d]||[]),ent];lastDeleted=null;persist(d);renderWeight()}$('toast').hidden=true});
+document.addEventListener('change',e=>{if(e.target.id==='mHow')syncForm()});
+document.addEventListener('focusout',e=>{if(e.target.id==='mTm')e.target.value=fmtTime(e.target.value)});
+$('undo').addEventListener('click',()=>{if(lastDeleted?.kind==='match'){const {m,i}=lastDeleted;M.splice(i,0,m);lastDeleted=null;saveM();renderRec();$('toast').hidden=true;return}if(lastDeleted){const {d,ent}=lastDeleted;LOG[d]=[...(LOG[d]||[]),ent];lastDeleted=null;persist(d);renderWeight()}$('toast').hidden=true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderFuel();if(!$('v-weight').hidden)renderWeight()}});
 const tick=setInterval(()=>{if(st.run)renderFuel()},15000);
 

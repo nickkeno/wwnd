@@ -1,5 +1,5 @@
 // WWND offline support. Bump VERSION when you upload a new index.html.
-const VERSION = 'wwnd-v1';
+const VERSION = 'wwnd-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
