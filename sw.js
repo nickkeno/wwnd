@@ -1,5 +1,5 @@
 // WWND offline support. Bump VERSION when you upload a new index.html.
-const VERSION = 'wwnd-v3';
+const VERSION = 'wwnd-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
   './data/matches.json', './data/current.json'];
 

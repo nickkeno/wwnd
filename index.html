@@ -130,6 +130,11 @@ tr.goal td{font-weight:500;color:var(--mute)}
 .ev span{font-size:14px;color:var(--mute)}
 .tag{font-size:13px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap;background:var(--soft)}
 .tag.w{background:color-mix(in srgb,#22c55e 22%,transparent)}
+.tag.l{background:color-mix(in srgb,#ef4444 22%,transparent)}
+.ev .bouts{display:block;margin-top:2px}
+.srec{display:flex;gap:8px;align-items:baseline;margin:6px 0 0}
+.srec b{font-family:"Barlow Condensed",sans-serif;font-size:34px;font-weight:800;line-height:1}
+.srec span{font-size:14px;color:var(--mute)}
 .ev.next{background:var(--soft);border-radius:12px;padding-inline:10px;border-color:transparent}
 .ev.past{opacity:.6}
 .big{display:flex;align-items:baseline;gap:12px;margin-top:16px;flex-wrap:wrap}
@@ -269,7 +274,7 @@ footer{margin-top:30px;font-size:14px;color:var(--mute)}
   </div>
   <div id="schedWrap">
     <div id="sched"></div>
-    <p class="note">Varsity boys wrestling, 2026–27, times Central. As of Dec 3, 2026.</p>
+    <p class="note" id="schNote">Varsity boys wrestling, 2026–27, times Central.</p>
   </div>
   <div id="rec" hidden></div>
 </section>
@@ -563,18 +568,107 @@ function renderSched(){
   $('schedWrap').hidden=isRec;$('rec').hidden=!isRec;
   $('hdr').textContent=isRec?'Louie Keneson · 113':'Crown Point schedule';
   if(isRec){renderRec();return}
-  const list=V, today=localDate();
-  const nextI=list.findIndex(e=>e[0]>=today);
-  let html='',mon='';
+  const list=sched(), today=localDate();
+  const nextI=list.findIndex(e=>e.end>=today);
+  const wk=s=>parseLocal(s).toLocaleDateString(undefined,{weekday:'short'});
+  let w=0,l=0,t=0;
+  list.forEach(e=>e.res.forEach(r=>r.r==='W'?w++:r.r==='L'?l++:t++));
+  let html=w+l+t?`<div class="srec"><b>${w}–${l}${t?'–'+t:''}</b><span>dual record</span></div>`:'',mon='';
   list.forEach((e,i)=>{
-    const d=parseLocal(e[0]);
+    const d=parseLocal(e.d);
     const m=d.toLocaleDateString(undefined,{month:'long',year:'numeric'});
     if(m!==mon){html+=`<p class="month">${m}</p>`;mon=m}
-    const cls=i===nextI?' next':e[0]<today?' past':'';
-    const vs=e[3]==='H'?'Home':'Away';
-    html+=`<div class="ev${cls}"><div class="dt">${d.getDate()}<small>${d.toLocaleDateString(undefined,{weekday:'short'})}</small></div><div><b>${e[2]}</b><span>${e[1]} · ${vs}${e[4]?' · '+e[4]:''}</span>${i===nextI?'<span style="color:var(--ink);font-weight:600">Next up</span>':''}</div>${e[5]?`<span class="tag w">${e[5]}</span>`:`<span class="tag">${vs}</span>`}</div>`;
+    const cls=i===nextI?' next':e.end<today?' past':'';
+    const vs=e.ha==='H'?'Home':'Away';
+    const sub=[e.time,e.end!==e.d?`${wk(e.d)}–${wk(e.end)}`:'',vs,e.loc].filter(Boolean).map(esc).join(' · ');
+    let tag=`<span class="tag">${vs}</span>`, bouts='';
+    if(e.res.length===1){const r=e.res[0];tag=`<span class="tag ${r.r==='W'?'w':r.r==='L'?'l':''}">${r.r} ${r.us}–${r.them}</span>`}
+    else if(e.res.length>1){
+      const rw=e.res.filter(r=>r.r==='W').length, rl=e.res.filter(r=>r.r==='L').length;
+      tag=`<span class="tag ${rw>rl?'w':rl>rw?'l':''}">${rw}–${rl}</span>`;
+      bouts=e.res.map(r=>`<span class="bouts">${r.r} ${r.us}–${r.them}${r.opp?' vs '+esc(r.opp):''}</span>`).join('');
+    }
+    else if(e.place)tag=`<span class="tag${/^1st/i.test(e.place)?' w':''}">${esc(e.place)}</span>`;
+    else if(e.tag)tag=`<span class="tag w">${esc(e.tag)}</span>`;
+    html+=`<div class="ev${cls}"><div class="dt">${d.getDate()}<small>${wk(e.d)}</small></div><div><b>${esc(e.name)}</b><span>${sub}</span>${bouts}${i===nextI?'<span style="color:var(--ink);font-weight:600;display:block">Next up</span>':''}</div>${tag}</div>`;
   });
   $('sched').innerHTML=html;
+  $('schNote').textContent='Varsity boys wrestling, 2026–27, times Central. '+(SCH&&SCH.at?`Updates from IndianaMat twice a day; last checked ${new Date(SCH.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`:'Updates from IndianaMat when online.');
+}
+
+/* Team schedule: IndianaMat's Crown Point page, copied into data/schedule.html twice a day by a GitHub job.
+   IndianaMat is the source for dates, times and results; the list V above fills in names, places and
+   events IndianaMat doesn't list (and is used on its own if the page can't be read). */
+let SCH=null;try{SCH=JSON.parse(localStorage.getItem('wwnd.sch'))}catch(e){}
+const SKIPW=/^(boys|girls|duals?|invitational|invite|classic|tournament|wrestling|national|high|school|state|team|super|championships?)$/;
+const keyWords=s=>(String(s).toLowerCase().match(/[a-z]{4,}/g)||[]).filter(x=>!SKIPW.test(x));
+const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function parseSched(html){
+  const doc=new DOMParser().parseFromString(html,'text/html'); // inert: nothing in it runs
+  const h=[...doc.querySelectorAll('h6')].find(x=>/boys schedule/i.test(x.textContent));
+  let tb=h;while(tb&&tb.tagName!=='TABLE')tb=tb.nextElementSibling;
+  if(!tb)return null;
+  const now=new Date(), y0=now.getMonth()>=6?now.getFullYear():now.getFullYear()-1;
+  const parts=td=>td.innerHTML.split(/<br\s*\/?>/i).map(s=>{const x=doc.createElement('div');x.innerHTML=s;return x.textContent.replace(/\s+/g,' ').trim()}).filter(Boolean);
+  const place=p=>/^crown point$/i.test(p)?'Crown Point HS':/\([A-Z]{2}\)\s*$/.test(p)?cleanSchool(p):p+' HS';
+  const out=[];
+  tb.querySelectorAll('tbody tr').forEach(tr=>{
+    const td=tr.querySelectorAll('td');if(td.length<2)return;
+    const a=parts(td[0]), b=parts(td[1]), c=td[2]?parts(td[2]):[];
+    if(!b.length||/\(V2\)/i.test(b.join(' ')))return; // JV-level events
+    const dm=(a[0]||'').match(/^([A-Za-z]{3})\w*\.?\s+(\d+)/);if(!dm)return;
+    const mo=MON[dm[1].toLowerCase()];if(mo==null)return;
+    const d=localDate(new Date(mo>=6?y0:y0+1,mo,+dm[2]));
+    const tm=(a[1]||'').match(/(\d+):(\d\d)\s*([ap])m/i);
+    const first=b[0].replace(/\s*\(\d\)\s*$/,'');
+    const atLine=b.slice(1).find(s=>/^at\s/i.test(s));
+    let name,ha,loc;
+    if(/^vs\.?\s/i.test(first)){name=first.replace(/^vs\.?\s+/i,'');ha='H';loc='Crown Point HS'}
+    else if(/^at\s/i.test(first)&&!atLine){name=first.replace(/^at\s+/i,'');ha='A';loc=place(name)}
+    else{
+      const p=atLine?atLine.replace(/^at\s+/i,''):'';
+      const ih=first.match(/^Boys\s+(Sectional|Regional|Semi-State)\b/i);
+      name=ih?'IHSAA '+ih[1]:first.replace(/^Boys\s+/i,'');
+      ha=/^crown point$/i.test(p)?'H':'A';loc=p?place(p):'';
+    }
+    const res=[];let pl='';
+    c.forEach(s=>{
+      const r=s.match(/^(Win|Loss|Tie)\b(?:\s+vs\.?\s+(.*?))?\s+(\d+)\s*-\s*(\d+)$/i);
+      if(!r){pl=s;return}
+      const k=r[1][0].toUpperCase(), hi=Math.max(+r[3],+r[4]), lo=Math.min(+r[3],+r[4]);
+      res.push({r:k,opp:r[2]?cleanSchool(r[2]):'',us:k==='L'?lo:hi,them:k==='L'?hi:lo}); // IndianaMat lists the winner's score first
+    });
+    out.push({d,end:d,time:tm?`${+tm[1]}:${tm[2]} ${tm[3].toUpperCase()}M`:'',name,ha,loc,res,place:pl,tag:''});
+  });
+  return out;
+}
+let schK=null, schC=null;
+function sched(){
+  if(SCH&&SCH.h&&schK!==SCH.h){schK=SCH.h;try{schC=parseSched(SCH.h)}catch(e){schC=null}}
+  const fromV=v=>({d:v[0],end:v[0],time:v[1],name:v[2],ha:v[3],loc:v[4],res:[],place:'',tag:v[5]||''});
+  if(!(schC&&schC.length))return V.map(fromV);
+  const ev=schC.map(e=>({...e,res:[...e.res],vm:false}));
+  const extra=[];
+  V.forEach(v=>{
+    const near=ev.filter(e=>Math.abs(parseLocal(e.d)-parseLocal(v[0]))<=2*864e5);
+    const vw=keyWords(v[2]);
+    const hit=near.find(e=>vw.some(x=>keyWords(e.name).includes(x)))||near.find(e=>e.d===v[0]&&!e.vm);
+    if(!hit){extra.push(fromV(v));return}
+    if(!hit.vm){hit.vm=true;hit.name=v[2].replace(/,\s*day\s*\d+$/i,'');if(v[4])hit.loc=v[4];if(!hit.res.length&&!hit.place&&v[5])hit.tag=v[5]}
+    if(v[0]<hit.d){hit.d=v[0];hit.time=v[1]}
+    if(v[0]>hit.end)hit.end=v[0];
+  });
+  return [...ev,...extra].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+}
+async function getText(name){
+  for(const base of DATA){try{const r=await fetch(base+name+'?t='+Math.floor(Date.now()/3e5),{cache:'no-store'});if(r.ok){const t=await r.text();if(/Boys Schedule/i.test(t))return t}}catch(e){}}
+  return null;
+}
+async function refreshSched(){
+  const h=await getText('schedule.html');if(!h)return;
+  SCH={h,at:Date.now()};
+  try{localStorage.setItem('wwnd.sch',JSON.stringify(SCH))}catch(e){}
+  if(!$('v-schedule').hidden&&st.lvl!=='R')renderSched();
 }
 
 /* ---------- Louie's record: saved on this phone only ---------- */
@@ -604,8 +698,8 @@ const HOWRX=[[/^tech/i,'TF'],[/^maj/i,'MD'],[/^dec/i,'Dec'],[/^(fall|pin)/i,'Fal
 const cleanSchool=s=>s.replace(/\s*\(([A-Z]{2})\)\s*$/,', $1');
 const lastName=s=>String(s||'').trim().toLowerCase().split(/\s+/).pop();
 function evName(d){
-  const e=V.find(x=>x[0]===d);if(!e)return 'Match';
-  const n=e[2].replace(/,\s*day\s*\d+$/i,'');
+  const e=sched().find(x=>x.d<=d&&d<=x.end);if(!e)return 'Match';
+  const n=e.name.replace(/,\s*day\s*\d+$/i,'');
   return /invit|duals|classic|champ|state|sectional|regional|ironman|scrimmage|tournament|invite/i.test(n)?n:n+' dual';
 }
 function imSeason(){
@@ -644,7 +738,7 @@ function howText(m){
 }
 function fmtTime(v){const d=String(v).replace(/\D/g,'').slice(0,4);return d.length>=3?`${Number(d.slice(0,-2))}:${d.slice(-2)}`:d}
 function mForm(m){
-  const evs=[...new Set([...M.map(x=>x.ev),...V.filter(e=>e[0]<=localDate()).map(e=>e[2])])].filter(Boolean);
+  const evs=[...new Set([...M.map(x=>x.ev),...sched().filter(e=>e.d<=localDate()).map(e=>e.name)])].filter(Boolean);
   draftRes=m.res||'';
   return `<div class="mform" id="mform">
     <div class="seg" role="group" aria-label="Result"><button type="button" data-res="W" aria-pressed="${draftRes==='W'}">Win</button><button type="button" data-res="L" aria-pressed="${draftRes==='L'}">Loss</button></div>
@@ -973,8 +1067,8 @@ const tick=setInterval(()=>{if(st.run)renderFuel()},15000);
 
 renderFuel();
 route();
-refreshIM();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshIM()});
+refreshIM();refreshSched();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshIM();refreshSched()}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage?.persist?.()}catch(e){}
 }
