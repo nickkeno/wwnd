@@ -70,6 +70,11 @@ input[type=range]:focus-visible{outline:3px solid #fff;outline-offset:4px;border
 .btn.plain{background:var(--soft);color:var(--ink)}
 .btn.ink{background:var(--ink);color:var(--bg)}
 .btn:disabled{opacity:.4;cursor:default}
+.rmd{margin-top:10px}
+.rmd .btn{width:100%;font-size:15px;min-height:42px;background:transparent;border:1.5px solid #3a3e48;color:#d5d9e0}
+.rmd .btn[aria-pressed="true"]{border-color:var(--st);color:var(--stInk)}
+.rmd p{margin:6px 2px 0;font-size:13.5px;color:#b9bec8}
+.rmd p:empty{display:none}
 button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--stInk);outline-offset:2px}
 .targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.4em,1fr));gap:8px;margin-top:14px}
 .tg{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -265,6 +270,7 @@ footer{margin-top:30px;font-size:14px;color:var(--mute)}
       <button class="btn" type="button" id="plus" aria-label="5 minutes more">+5</button>
       <button class="btn go" type="button" id="go">Start countdown</button>
     </div>
+    <div class="rmd"><button class="btn" type="button" id="rmdBtn" aria-pressed="false"></button><p id="rmdMsg" role="status" aria-live="polite"></p></div>
   </div>
 
   <div class="targets" id="targets"></div>
@@ -532,7 +538,85 @@ function renderFuel(){
   }).join('');
   const t=P.tot;
   $('tot').innerHTML=`<thead><tr><th>Food or drink</th><th>Carbs</th><th>Sodium</th><th>Potassium</th><th>Protein</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total</td><td>${Math.round(t.c)} g</td><td>${r10(t.na)} mg</td><td>${r10(t.k)} mg</td><td>${t.p?Math.round(t.p)+' g':'–'}</td></tr><tr class="goal"><td>Target</td><td>${g.c} g</td><td>${g.na}+ mg</td><td>${g.k} mg</td><td>${g.p?g.p+' g':'–'}</td></tr></tfoot>`;
+  renderRmd();rmdSync();
 }
+
+/* ---------- reminders: a push notification at each step of a running countdown ----------
+   The reminder server only gets this phone's push address and the step text, nothing else. */
+const PUSH='https://wwnd-push.wwnd-app.workers.dev';
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
+const plain=h=>new DOMParser().parseFromString(h,'text/html').body.textContent.replace(/\s+/g,' ').trim();
+const pushPost=(p,b)=>fetch(PUSH+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+let rmdBusy=false,rmdNote='',rmdSig='[]',rmdTimer=0;
+async function pushSub(ask){
+  const reg=await navigator.serviceWorker.ready;
+  const sub=await reg.pushManager.getSubscription();
+  if(sub||!ask)return sub;
+  const {key}=await (await fetch(PUSH+'/key')).json();
+  return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64(key)});
+}
+// One reminder per step after "Now", at the moment that step starts
+function planItems(){
+  if(!st.run||st.run.end<=Date.now())return [];
+  const T=st.run.T0, g=targets(T,st.lb,st.mode,st.mode==='weighin'?Number(st.cut)||0:0);
+  return steps(T,pick(T,g,st.mode),st.mode).slice(1).map(s=>{
+    const body=s.do.map(plain).join(' · ')+(s.tip?` — ${plain(s.tip)}`:'');
+    return {at:st.run.end-s.m*60000,title:`${words(s.m)} to go`,body:body.length>235?body.slice(0,234)+'…':body};
+  });
+}
+function rmdSync(){
+  if(!st.remind||!pushOK())return;
+  const items=planItems(), sig=JSON.stringify(items);
+  if(sig===rmdSig)return;
+  clearTimeout(rmdTimer);
+  rmdTimer=setTimeout(async()=>{
+    try{
+      const sub=await pushSub(false);if(!sub)return;
+      const due=items.filter(x=>x.at>Date.now()+20000);
+      await pushPost(due.length?'/plan':'/cancel',{sub,items:due});
+      rmdSig=sig;
+      if(rmdNote){rmdNote='';renderRmd()}
+    }catch(e){rmdNote="Couldn't reach the reminder server. Check your signal; it tries again when you reopen the app.";renderRmd()}
+  },800);
+}
+function renderRmd(){
+  const b=$('rmdBtn'),on=!!st.remind;
+  b.setAttribute('aria-pressed',on);
+  b.textContent=rmdBusy?'Turning on…':on?'🔔 Reminders on · tap to turn off':'🔔 Buzz me at each step';
+  b.disabled=rmdBusy;
+  let m=rmdNote;
+  if(!m&&on){
+    const items=planItems().filter(x=>x.at>Date.now());
+    m=items.length?`Buzzes at ${items.map(x=>new Date(x.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})).join(', ')}, even with the phone locked.`
+      :st.run?'No more steps to remind you about.':'Start the countdown and your phone buzzes at each step, even when it’s locked.';
+  }
+  $('rmdMsg').textContent=m;
+}
+$('rmdBtn').addEventListener('click',async()=>{
+  if(rmdBusy)return;
+  rmdNote='';
+  if(st.remind){
+    st.remind=false;save();renderRmd();
+    try{const sub=await pushSub(false);if(sub)await pushPost('/cancel',{sub})}catch(e){}
+    rmdSig='[]';return;
+  }
+  if(!pushOK()||!isStandalone()){
+    rmdNote=isIOS&&!isStandalone()?'Reminders only work from the Home Screen app: in Safari tap Share → Add to Home Screen, then open WWND from there.':'This browser can’t do reminders. On iPhone, use the Home Screen app.';
+    renderRmd();return;
+  }
+  rmdBusy=true;renderRmd();
+  try{
+    const p=await Notification.requestPermission(); // must come first, straight from the tap
+    if(p!=='granted'){rmdNote='Notifications are off for WWND. Turn them on in Settings → Notifications → WWND, then tap again.';return}
+    const sub=await pushSub(true);
+    await pushPost('/test',{sub});
+    st.remind=true;save();rmdSig='';
+  }catch(e){rmdNote="Couldn't turn reminders on. Check your signal and try again."}
+  finally{rmdBusy=false;renderFuel()}
+});
 
 /* ---------- render: weight ---------- */
 function renderWeight(){
@@ -1145,6 +1229,7 @@ function route(){
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='fuel'){location.hash='fuel';renderFuel()}});
 
 /* ---------- events ---------- */
 $('lb').addEventListener('input',e=>{const v=Number(e.target.value);if(v>=80&&v<=300){st.lb=Math.round(v*10)/10;save();renderFuel()}});
