@@ -132,6 +132,12 @@ tr.goal td{font-weight:500;color:var(--mute)}
 .tag.w{background:color-mix(in srgb,#22c55e 22%,transparent)}
 .tag.l{background:color-mix(in srgb,#ef4444 22%,transparent)}
 .ev .bouts{display:block;margin-top:2px}
+.sc{display:block;margin-top:4px;font-size:14px;color:var(--ink)}
+.ev span.sc{color:var(--ink)}
+.sc i{font-style:normal;font:700 12px/1 Barlow,sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:2px 4px;margin-right:6px;vertical-align:1px}
+.sc small{color:var(--mute);font-size:13px;margin-left:6px}
+.sc .rk,.ev .sc .rk{display:inline-block;font:700 12px/1 Barlow,sans-serif;color:#facc15;border:1px solid color-mix(in srgb,#facc15 45%,transparent);border-radius:6px;padding:3px 5px;vertical-align:1px;margin-left:4px}
+.scard b{display:block;font-size:18px;margin:2px 0 2px}
 .srec{display:flex;gap:8px;align-items:baseline;margin:6px 0 0}
 .srec b{font-family:"Barlow Condensed",sans-serif;font-size:34px;font-weight:800;line-height:1}
 .srec span{font-size:14px;color:var(--mute)}
@@ -190,13 +196,52 @@ nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding
 nav.tabs svg{width:24px;height:24px}
 nav.tabs a[aria-current=page]{color:var(--ink)}
 footer{margin-top:30px;font-size:14px;color:var(--mute)}
+.hdrR{display:flex;align-items:center;gap:8px}
+.bkBtn{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;display:grid;place-items:center;flex:none;padding:0}
+.bkBtn svg{width:20px;height:20px}
+.bkBtn .dot{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#fbbf24;border:2px solid var(--soft)}
+.bkBtn .dot[hidden]{display:none}
+.bk{margin:4px 0 14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.bk[hidden]{display:none}
+.bk h3{margin:0 0 4px}
+.bk p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.bk .ctl .btn{flex:1}
+.gut{display:inline-block;font:700 12px/1 Barlow,sans-serif;border-radius:6px;padding:3px 6px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.fe .nm .gut{font-size:12px}
+.fe .nm .gut.ok,.gut.ok{background:color-mix(in srgb,#22c55e 24%,transparent);color:#4ade80}
+.fe .nm .gut.meh,.gut.meh{background:color-mix(in srgb,#facc15 22%,transparent);color:#facc15}
+.fe .nm .gut.bad,.gut.bad{background:color-mix(in srgb,#f43f5e 22%,transparent);color:#fb7185}
+.gq{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px}
+.gq h3{font-size:19px;margin:0}
+.gq .gi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.gq .gi:first-of-type{border-top:0}
+.gq .gi span{font-size:13px;color:var(--mute);display:block}
+.gb{display:flex;gap:4px}
+.gb button{font:700 13px Barlow,sans-serif;min-height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.gb button[data-v=ok]{color:#4ade80}.gb button[data-v=meh]{color:#facc15}.gb button[data-v=bad]{color:#fb7185}
+.gb button[aria-pressed=true][data-v=ok]{background:color-mix(in srgb,#22c55e 26%,var(--bg))}
+.gb button[aria-pressed=true][data-v=meh]{background:color-mix(in srgb,#facc15 22%,var(--bg))}
+.gb button[aria-pressed=true][data-v=bad]{background:color-mix(in srgb,#f43f5e 26%,var(--bg))}
+.chips .w8{border-color:color-mix(in srgb,#f43f5e 55%,transparent)}
+.chips .w8::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#fb7185;margin-right:6px;vertical-align:1px}
+.gl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.gl span{font-size:14px;border-radius:999px;padding:5px 11px;border:1px solid var(--line)}
+.gl span small{color:var(--mute);margin-left:4px;font-size:12px}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.step{grid-template-columns:4.6em minmax(0,1fr);gap:10px}.when{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.digits{transition:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><div class="brand"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#17191f"/><path d="M256 66 A190 190 0 1 1 91.5 161" fill="none" stroke="var(--st)" stroke-width="22" stroke-linecap="round"/><circle cx="161" cy="91.5" r="12" fill="var(--st)"/><g fill="none" stroke="#eceef2" stroke-width="17" stroke-linejoin="miter" stroke-miterlimit="3"><polyline points="151,150 172,230 193.5,178 215,230 236,150"/><polyline points="276,150 297,230 318.5,178 340,230 361,150"/><path d="M276 282 H316 A45 40 0 0 1 316 362 H276 Z"/></g><polygon points="142.5,370.5 142.5,273.5 160,273.5 227.5,346 227.5,273.5 244.5,273.5 244.5,370.5 227,370.5 159.5,298 159.5,370.5" fill="#eceef2"/></svg><h1>WWND</h1></div><span id="hdr">Crown Point wrestling</span></header>
+<header><div class="brand"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#17191f"/><path d="M256 66 A190 190 0 1 1 91.5 161" fill="none" stroke="var(--st)" stroke-width="22" stroke-linecap="round"/><circle cx="161" cy="91.5" r="12" fill="var(--st)"/><g fill="none" stroke="#eceef2" stroke-width="17" stroke-linejoin="miter" stroke-miterlimit="3"><polyline points="151,150 172,230 193.5,178 215,230 236,150"/><polyline points="276,150 297,230 318.5,178 340,230 361,150"/><path d="M276 282 H316 A45 40 0 0 1 316 362 H276 Z"/></g><polygon points="142.5,370.5 142.5,273.5 160,273.5 227.5,346 227.5,273.5 244.5,273.5 244.5,370.5 227,370.5 159.5,298 159.5,370.5" fill="#eceef2"/></svg><h1>WWND</h1></div><div class="hdrR"><span id="hdr">Crown Point wrestling</span><button class="bkBtn" type="button" id="bkBtn" aria-label="Back up or restore" aria-expanded="false" aria-controls="bk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5"/><path d="M12 12v8M9 15l3-3 3 3"/></svg><span class="dot" id="bkDot" hidden></span></button></div></header>
+<div class="bk" id="bk" hidden>
+  <h3>Back up your logs</h3>
+  <p>Weight, food, and the matches you typed in are saved on this phone only. Save a backup to iCloud Drive or text it to yourself, so nothing is lost if the phone is reset or replaced.</p>
+  <p id="bkLast"></p>
+  <div class="ctl"><button class="btn go" type="button" id="bkSave">Save backup</button><button class="btn plain" type="button" id="bkLoad">Restore</button></div>
+  <input type="file" id="bkFile" accept="application/json,.json" hidden>
+  <p id="bkMsg" role="status" aria-live="polite"></p>
+</div>
 <main>
 
 <!-- FUEL -->
@@ -252,9 +297,11 @@ footer{margin-top:30px;font-size:14px;color:var(--mute)}
   <div class="ctl"><button class="btn go" type="button" id="fScan">Scan label or barcode</button><button class="btn plain" type="button" id="fType">Type it in</button></div>
   <input type="file" id="fFile" accept="image/*" capture="environment" hidden>
   <p class="hint" id="fMsg" role="status" aria-live="polite"></p>
+  <div id="fAsk"></div>
   <div id="fForm"></div>
   <div id="fRecent"></div>
   <div id="fList"></div>
+  <div id="fSit"></div>
   <p class="save">Saved on this phone only. Barcode scans look the food up on Open Food Facts.</p>
 </section>
 
@@ -590,7 +637,7 @@ function renderSched(){
     }
     else if(e.place)tag=`<span class="tag${/^1st/i.test(e.place)?' w':''}">${esc(e.place)}</span>`;
     else if(e.tag)tag=`<span class="tag w">${esc(e.tag)}</span>`;
-    html+=`<div class="ev${cls}"><div class="dt">${d.getDate()}<small>${wk(e.d)}</small></div><div><b>${esc(e.name)}</b><span>${sub}</span>${bouts}${i===nextI?'<span style="color:var(--ink);font-weight:600;display:block">Next up</span>':''}</div>${tag}</div>`;
+    html+=`<div class="ev${cls}"><div class="dt">${d.getDate()}<small>${wk(e.d)}</small></div><div><b>${esc(e.name)}</b><span>${sub}</span>${bouts}${e.end>=today?scoutHTML(e):''}${i===nextI?'<span style="color:var(--ink);font-weight:600;display:block">Next up</span>':''}</div>${tag}</div>`;
   });
   $('sched').innerHTML=html;
   $('schNote').textContent='Varsity boys wrestling, 2026–27, times Central. '+(SCH&&SCH.at?`Updates from IndianaMat twice a day; last checked ${new Date(SCH.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`:'Updates from IndianaMat when online.');
@@ -660,11 +707,37 @@ function sched(){
   });
   return [...ev,...extra].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
 }
+/* Scouting: opponents' 106/113/120 wrestlers from IndianaMat rosters (data/scout.json, refreshed twice a day) */
+let SCOUT=null;try{SCOUT=JSON.parse(localStorage.getItem('wwnd.scout'))}catch(e){}
+const TOURN=/invit|duals|classic|champ|state|sectional|regional|ironman|scrimmage|tournament|invite|semi/i;
+const GR={9:'Fr',10:'So',11:'Jr',12:'Sr'};
+function scoutTeam(e){
+  if(!SCOUT||!SCOUT.teams||TOURN.test(e.name))return null;
+  const n=e.name.trim().toLowerCase();
+  return Object.values(SCOUT.teams).find(t=>t.name.trim().toLowerCase()===n)||null;
+}
+function scoutHTML(e){
+  const t=scoutTeam(e);if(!t)return '';
+  const wins=r=>parseInt(String(r.rec).split('-')[0],10)||0;
+  const rows=[...t.rows].sort((a,b)=>(a.w===113?0:1)-(b.w===113?0:1)||a.w-b.w||(a.st||99)-(b.st||99)||wins(b)-wins(a));
+  if(!rows.length)return `<span class="sc">No 106–120 wrestlers listed for ${esc(t.name)} on IndianaMat yet.</span>`;
+  const past=allMatches().filter(m=>m.res&&m.opp);
+  return rows.map(r=>{
+    const h=past.filter(m=>m.opp.trim().toLowerCase()===String(r.n).trim().toLowerCase());
+    const hh=h.length?` · Louie ${h.map(m=>m.res==='W'?'beat him':'lost to him').join(', ')}${h[0].us!==''?` ${h[0].us}–${h[0].them}`:''}`:'';
+    return `<span class="sc"><i>${r.w}</i>${esc(r.n)}${r.st?` <span class="rk">#${esc(r.st)} IN</span>`:''}<small>${[GR[r.g],r.rec&&r.rec!=='0-0'?r.rec.replace('-','–'):''].filter(Boolean).join(' · ')}${hh}</small></span>`;
+  }).join('');
+}
 async function getText(name){
   for(const base of DATA){try{const r=await fetch(base+name+'?t='+Math.floor(Date.now()/3e5),{cache:'no-store'});if(r.ok){const t=await r.text();if(/Boys Schedule/i.test(t))return t}}catch(e){}}
   return null;
 }
 async function refreshSched(){
+  getJSON('scout.json').then(s=>{
+    if(!(s&&s.teams))return;
+    SCOUT=s;try{localStorage.setItem('wwnd.scout',JSON.stringify(s))}catch(e){}
+    if(!$('v-schedule').hidden)renderSched();
+  });
   const h=await getText('schedule.html');if(!h)return;
   SCH={h,at:Date.now()};
   try{localStorage.setItem('wwnd.sch',JSON.stringify(SCH))}catch(e){}
@@ -794,6 +867,8 @@ function renderRec(){
   let html=`<div class="big"><b>${W.length}–${L.length}</b><span>${esc(season)} record${done.length?`, ${done.length} match${done.length>1?'es':''}`:''}</span></div>
   ${rankLine()}
   <div class="stat rs">${tiles.map(([v,l])=>`<div class="tg"><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div>`;
+  const nx=sched().find(e=>e.end>=localDate()&&scoutTeam(e));
+  if(nx)html+=`<div class="card scard"><p class="month" style="margin:0">Next dual · ${esc(fmtDay(nx.d))}</p><b>${esc(nx.name)}</b>${scoutHTML(nx)}</div>`;
   if(W.length)html+=`<p class="wt"><b>Wins:</b> ${types(W)}</p>`;
   if(L.length)html+=`<p class="wt"><b>Losses:</b> ${types(L)}</p>`;
   if(todo)html+=`<p class="wt">${todo} match${todo>1?'es need':' needs'} a result. Tap ${todo>1?'one':'it'} to add the score.</p>`;
@@ -828,15 +903,33 @@ const MEALS=['Breakfast','Lunch','Dinner','Snacks'];
 const mealNow=()=>{const h=new Date().getHours()+new Date().getMinutes()/60;return h<10.5?'Breakfast':h<14.5?'Lunch':h>=17&&h<21?'Dinner':'Snacks'};
 const rnd=(k,v)=>k==='na'?Math.round(v/5)*5:k==='cal'?Math.round(v):Math.round(v*10)/10;
 const fmtN=(k,v)=>{v=rnd(k,v);return k==='na'||k==='cal'?Math.round(v).toLocaleString():String(Math.round(v))};
+/* Food ratings: fine / so-so / bad for any food he logs */
+const GUT={ok:'Fine',meh:'So-so',bad:'Bad'};
+const gutBtns=(attr,cur)=>`<div class="gb">${Object.entries(GUT).map(([v,l])=>`<button type="button" ${attr} data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
+function gutStats(){
+  const S={};
+  Object.values(FOOD).forEach(list=>list.forEach(e=>{
+    if(!GUT[e.gut]||!e.name)return;
+    const k=e.name.trim().toLowerCase(), s=S[k]||(S[k]={name:e.name.trim(),ok:0,meh:0,bad:0,n:0});
+    s[e.gut]++;s.n++;
+  }));
+  Object.values(S).forEach(s=>{s.watch=s.bad>=1&&(s.bad+s.meh*.5)/s.n>=.5;s.safe=s.ok>=2&&!s.bad});
+  return S;
+}
+const gutNote=s=>s&&s.watch?`Heads up: you rated this Bad ${s.bad} of ${s.n} time${s.n===1?'':'s'}.`:'';
+let fGut='';
 function foodForm(e){
-  fDraft=e;
+  fDraft=e;fGut=e.gut||'';
+  const warn=e.name?gutNote(gutStats()[e.name.trim().toLowerCase()]):'';
   return `<div class="mform" id="fform">
     ${e.note?`<p class="tip2">${esc(e.note)}</p>`:''}
+    ${warn?`<p class="tip2" style="color:#fb7185">${esc(warn)}</p>`:''}
     <label class="full">Food<input id="fName" value="${esc(e.name||'')}" placeholder="What did you eat?" autocapitalize="sentences"></label>
     <label>Servings<input id="fSv" type="number" inputmode="decimal" min="0.25" max="20" step="0.25" value="${esc(e.sv??1)}"></label>
     <label>Meal<select id="fMeal">${MEALS.map(m=>`<option${(e.meal||mealNow())===m?' selected':''}>${m}</option>`).join('')}</select></label>
     <p class="tip2">Per serving${e.ss?` (${esc(e.ss)})`:''}:</p>
     ${NUT.map(([k,l,u])=>`<label>${l}${u?` (${u})`:''}<input id="fn_${k}" type="number" inputmode="decimal" min="0" step="any" value="${e.per&&e.per[k]!=null&&e.per[k]!==''?esc(rnd(k,e.per[k])):''}"></label>`).join('')}
+    <div class="full"><p class="tip2" style="margin-bottom:4px">Rate it (optional)</p>${gutBtns('data-fgut',fGut)}</div>
     <div class="row2"><button class="btn ink" type="button" data-fsave>Save</button><button class="btn plain" type="button" data-fcancel>Cancel</button></div>
   </div>`;
 }
@@ -849,11 +942,23 @@ function renderFood(){
   list.forEach(e=>NUT.forEach(([k])=>tot[k]+=(Number(e.per[k])||0)*(Number(e.sv)||1)));
   $('fTot').innerHTML=NUT.map(([k,l,u])=>`<div class="tg"><b>${fmtN(k,tot[k])}<small>${k==='cal'?'':u}</small></b><span>${l}</span></div>`).join('');
   $('fForm').innerHTML=fEdit?foodForm(fEdit):'';
-  // recent foods: newest first, one per name
+  // recent foods: newest first, one per name; foods rated fine first, ones rated bad last and marked
+  const GS=gutStats(), gs=e=>GS[e.name.trim().toLowerCase()];
   const seen=new Set(), rec=[];
   Object.keys(FOOD).sort().reverse().forEach(d=>[...FOOD[d]].reverse().forEach(e=>{const k=e.name.toLowerCase();if(e.name&&!seen.has(k)&&rec.length<10){seen.add(k);rec.push(e)}}));
-  $('fRecent').innerHTML=!fEdit&&rec.length?`<p class="month">Add again</p><div class="chips">${rec.map((e,i)=>`<button type="button" data-frecent="${i}">${esc(e.name)}</button>`).join('')}</div>`:'';
+  const rank=e=>gs(e)?.watch?2:gs(e)?.safe?0:1;
+  rec.sort((a,b)=>rank(a)-rank(b));
+  $('fRecent').innerHTML=!fEdit&&rec.length?`<p class="month">Add again</p><div class="chips">${rec.map((e,i)=>`<button type="button" data-frecent="${i}"${gs(e)?.watch?` class="w8" aria-label="${esc(e.name)}, rated bad before"`:''}>${esc(e.name)}</button>`).join('')}</div>`:'';
   $('fRecent').__rec=rec;
+  // ask him to rate today's and yesterday's unrated foods, eaten at least an hour ago
+  const yest=(()=>{const d=new Date();d.setDate(d.getDate()-1);return localDate(d)})(), now=nowHM();
+  const ask=[];
+  [yest,today].forEach(d=>(FOOD[d]||[]).forEach(e=>{
+    if(e.gut||!e.name)return;
+    if(d===today){const [h,m]=(e.t||'00:00').split(':').map(Number),[H,M2]=now.split(':').map(Number);if(H*60+M2-(h*60+m)<60)return}
+    ask.push({d,e});
+  }));
+  $('fAsk').innerHTML=!fEdit&&fDay===today&&ask.length?`<div class="gq"><h3>Rate what you ate</h3><p class="note" style="margin:2px 0 4px">Tap one for each. Over time this shows which foods work best for you.</p>${ask.slice(-4).reverse().map(({d,e})=>`<div class="gi"><div><b>${esc(e.name)}</b><span>${d===today?'Today':'Yesterday'} ${esc(fmtT(e.t))}</span></div>${gutBtns(`data-gut="${esc(d+'|'+e.id)}"`,'')}</div>`).join('')}</div>`:'';
   let html='';
   MEALS.forEach(m=>{
     const es=list.filter(e=>e.meal===m);if(!es.length)return;
@@ -861,10 +966,17 @@ function renderFood(){
     html+=`<p class="month">${m} · ${fmtN('cal',kc)} cal</p>`;
     es.forEach(e=>{
       const sv=Number(e.sv)||1, c=(Number(e.per.c)||0)*sv, p=(Number(e.per.p)||0)*sv;
-      html+=`<div class="fe"><button class="nm" type="button" data-fedit="${esc(e.id)}"><b>${esc(e.name)}</b><span>${sv===1?'1 serving':`${sv} servings`} · ${fmtN('c',c)} g carbs · ${fmtN('p',p)} g protein</span></button><span class="kc">${fmtN('cal',(Number(e.per.cal)||0)*sv)}<small>cal</small></span><button class="x" type="button" data-fdel="${esc(e.id)}" aria-label="Delete ${esc(e.name)}">×</button></div>`;
+      html+=`<div class="fe"><button class="nm" type="button" data-fedit="${esc(e.id)}"><b>${esc(e.name)}${GUT[e.gut]?`<span class="gut ${e.gut}">${GUT[e.gut]}</span>`:''}</b><span>${sv===1?'1 serving':`${sv} servings`} · ${fmtN('c',c)} g carbs · ${fmtN('p',p)} g protein</span></button><span class="kc">${fmtN('cal',(Number(e.per.cal)||0)*sv)}<small>cal</small></span><button class="x" type="button" data-fdel="${esc(e.id)}" aria-label="Delete ${esc(e.name)}">×</button></div>`;
     });
   });
   $('fList').innerHTML=html||(fEdit?'':`<p class="wt">Nothing logged ${fDay===today?'yet today':'this day'}. Scan a label or type it in.</p>`);
+  // what his ratings show so far
+  const all=Object.values(GS), watch=all.filter(s=>s.watch).sort((a,b)=>b.bad-a.bad), safe=all.filter(s=>s.safe).sort((a,b)=>b.ok-a.ok);
+  const chip=(s,t)=>`<span>${esc(s.name)}<small>${t}</small></span>`;
+  $('fSit').innerHTML=fEdit||!(watch.length||safe.length)?'':`<h2 style="font-size:24px">Your ratings</h2>
+    ${safe.length?`<p class="month" style="margin-top:4px">Usually fine</p><div class="gl">${safe.slice(0,12).map(s=>chip(s,`fine ${s.ok} of ${s.n}`)).join('')}</div>`:''}
+    ${watch.length?`<p class="month">Rated bad</p><div class="gl">${watch.slice(0,12).map(s=>chip(s,`bad ${s.bad} of ${s.n}`)).join('')}</div>`:''}
+    `;
 }
 const fMsg=t=>{$('fMsg').textContent=t||''};
 const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)});
@@ -957,6 +1069,69 @@ async function scanFile(file){
   }catch(e){fMsg("Couldn't read that label (no signal?). Type it in instead.")}
 }
 
+/* ---------- backup and restore: everything typed in on this phone, as one file ---------- */
+const BK_KEYS=['wwnd.v1','wwnd.log','wwnd.food','wwnd.matches']; // IndianaMat copies are left out: they reload by themselves
+const bkCounts=d=>{
+  const n=k=>{try{return JSON.parse(d[k]||'null')}catch(e){return null}};
+  const days=o=>Object.values(o||{}).reduce((s,a)=>s+(Array.isArray(a)?a.length:0),0);
+  return {w:days(n('wwnd.log')),f:days(n('wwnd.food')),m:(n('wwnd.matches')||[]).length};
+};
+const bkWords=c=>[[c.w,'weigh-in'],[c.f,'food'],[c.m,'match','matches']].filter(([v])=>v).map(([v,s,p])=>`${v} ${v===1?s:(p||s+'s')}`).join(', ')||'nothing yet';
+function bkStatus(){
+  const at=Number(localStorage.getItem('wwnd.bk'))||0;
+  const c=bkCounts(Object.fromEntries(BK_KEYS.map(k=>[k,localStorage.getItem(k)])));
+  const has=c.w+c.f+c.m>0;
+  $('bkLast').textContent=at?`Last backup ${new Date(at).toLocaleDateString(undefined,{month:'short',day:'numeric'})}. This phone has ${bkWords(c)}.`:`No backup yet. This phone has ${bkWords(c)}.`;
+  $('bkDot').hidden=!(has&&Date.now()-at>7*864e5); // nudge after a week without a backup
+}
+async function bkSave(){
+  const data={};BK_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)data[k]=v});
+  const json=JSON.stringify({app:'wwnd',v:1,at:new Date().toISOString(),data});
+  const name=`WWND backup ${localDate()}.json`;
+  const file=new File([json],name,{type:'application/json'});
+  const done=()=>{localStorage.setItem('wwnd.bk',String(Date.now()));bkStatus();$('bkMsg').textContent='Backup saved.'};
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:'WWND backup'});done()}
+    catch(e){if(e.name!=='AbortError')$('bkMsg').textContent="Couldn't share the backup. Try again."}
+    return;
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);done();
+}
+// Restoring merges: entries already on this phone stay, entries from the backup are added (matched by id).
+function mergeDays(cur,add){
+  const out={...cur};
+  for(const [d,list] of Object.entries(add||{})){
+    if(!Array.isArray(list))continue;
+    const have=out[d]?[...out[d]]:[];
+    list.forEach(x=>{if(x&&x.id&&!have.some(y=>y.id===x.id))have.push(x)});
+    if(have.length)out[d]=have;
+  }
+  return out;
+}
+async function bkRestore(file){
+  let j;try{j=JSON.parse(await file.text())}catch(e){$('bkMsg').textContent="That file isn't a WWND backup.";return}
+  if(!j||j.app!=='wwnd'||typeof j.data!=='object'){$('bkMsg').textContent="That file isn't a WWND backup.";return}
+  const c=bkCounts(j.data), when=j.at?new Date(j.at).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
+  if(!confirm(`Add the backup${when?' from '+when:''} to this phone? It has ${bkWords(c)}. Nothing already on this phone is deleted.`))return;
+  const P=(s,f)=>{try{return JSON.parse(s)??f}catch(e){return f}};
+  const d=j.data;
+  if(d['wwnd.log'])localStorage.setItem('wwnd.log',JSON.stringify(mergeDays(P(localStorage.getItem('wwnd.log'),{}),P(d['wwnd.log'],{}))));
+  if(d['wwnd.food'])localStorage.setItem('wwnd.food',JSON.stringify(mergeDays(P(localStorage.getItem('wwnd.food'),{}),P(d['wwnd.food'],{}))));
+  if(d['wwnd.matches']){
+    const cur=P(localStorage.getItem('wwnd.matches'),[]), add=P(d['wwnd.matches'],[]);
+    if(Array.isArray(cur)&&Array.isArray(add))localStorage.setItem('wwnd.matches',JSON.stringify([...cur,...add.filter(x=>x&&x.id&&!cur.some(y=>y.id===x.id))]));
+  }
+  if(d['wwnd.v1']&&localStorage.getItem('wwnd.v1')==null)localStorage.setItem('wwnd.v1',d['wwnd.v1']);
+  localStorage.setItem('wwnd.bk',String(Date.now()));
+  location.reload();
+}
+$('bkBtn').addEventListener('click',()=>{const o=$('bk').hidden;$('bk').hidden=!o;$('bkBtn').setAttribute('aria-expanded',o);$('bkMsg').textContent='';if(o)bkStatus()});
+$('bkSave').addEventListener('click',bkSave);
+$('bkLoad').addEventListener('click',()=>{$('bkFile').value='';$('bkFile').click()});
+$('bkFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)bkRestore(f)});
+bkStatus();
+
 /* ---------- tabs ---------- */
 const TABS=['fuel','food','weight','schedule'];
 function route(){
@@ -988,12 +1163,17 @@ document.addEventListener('click',e=>{
   if(fr){const s=$('fRecent').__rec[+fr.dataset.frecent];if(s)openFoodForm({name:s.name,per:{...s.per},ss:s.ss,sv:s.sv,meal:mealNow()});return}
   const fe=e.target.closest('[data-fedit]');
   if(fe){const x=(FOOD[fDay]||[]).find(y=>y.id===fe.dataset.fedit);if(x)openFoodForm({...x,per:{...x.per}});return}
+  const gq=e.target.closest('[data-gut]');
+  if(gq){const [d,id]=gq.dataset.gut.split('|'), x=(FOOD[d]||[]).find(y=>y.id===id);if(x){x.gut=gq.dataset.v;saveFood();renderFood()}return}
+  const fg=e.target.closest('[data-fgut]');
+  if(fg){fGut=fGut===fg.dataset.v?'':fg.dataset.v;document.querySelectorAll('#fform [data-fgut]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===fGut));return}
   if(e.target.closest('[data-fcancel]')){fEdit=null;renderFood();return}
   if(e.target.closest('[data-fsave]')){
     const name=$('fName').value.trim();if(!name){$('fName').focus();return}
     const per={};NUT.forEach(([k])=>{const v=$('fn_'+k).value;per[k]=v===''?'':Math.max(0,Number(v)||0)});
     const sv=clamp(Number($('fSv').value)||1,0.25,20);
     const ent={id:fEdit.id||Date.now().toString(36),t:fEdit.t||nowHM(),name,sv,meal:$('fMeal').value,per,ss:fEdit.ss||''};
+    if(fGut)ent.gut=fGut;
     const L=FOOD[fDay]||(FOOD[fDay]=[]);const i=L.findIndex(y=>y.id===ent.id);
     if(i>=0)L[i]=ent;else L.push(ent);
     fEdit=null;saveFood();fMsg('');renderFood();return;
