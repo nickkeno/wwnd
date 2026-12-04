@@ -1,0 +1,50 @@
+# Copies Louie's results and rankings from IndianaMat into data/ twice a day.
+# The WWND app reads data/matches.json and data/current.json from this repo.
+# To run it right away: Actions tab > "Update Louie's results" > Run workflow.
+name: Update Louie's results
+
+on:
+  schedule:
+    - cron: '17 4 * * *'    # about 10-11 pm Central, after evening duals
+    - cron: '17 15 * * *'   # about 9-10 am Central
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download from IndianaMat
+        run: |
+          set -e
+          mkdir -p data
+          base='https://indianamat.com/teamschedule-api/wrestler-profile.php'
+          ua='Mozilla/5.0 (compatible; WWND-app; twice daily)'
+          curl -fsSL -A "$ua" "$base?view=matches&wrestler_id=14944" -o /tmp/matches.json
+          curl -fsSL -A "$ua" "$base?view=current&wrestler_id=14944" -o /tmp/current.json
+          # Only keep the files if they are valid and still look like match data.
+          python3 - <<'PY'
+          import json, shutil
+          m = json.load(open('/tmp/matches.json'))
+          c = json.load(open('/tmp/current.json'))
+          assert isinstance(m.get('seasons'), list) and m['seasons'], 'no seasons'
+          assert isinstance(c, dict), 'bad current'
+          shutil.copy('/tmp/matches.json', 'data/matches.json')
+          shutil.copy('/tmp/current.json', 'data/current.json')
+          PY
+
+      - name: Save if anything changed
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Update results from IndianaMat"
+            git push
+          fi
