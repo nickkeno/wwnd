@@ -232,6 +232,8 @@ footer{margin-top:30px;font-size:14px;color:var(--mute)}
 .cph h2{margin:0;display:flex;align-items:center;gap:10px}
 .cph h2 span{font-size:15px;font-weight:800;letter-spacing:.02em;color:#0b0c0f;background:#22c55e;border-radius:999px;padding:3px 10px}
 .cph p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.cpw{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.35;background:color-mix(in srgb,#38bdf8 10%,transparent);border:1px solid color-mix(in srgb,#38bdf8 30%,transparent)}
+.cpw b{color:#7dd3fc}
 .cps{display:grid;grid-template-columns:84px minmax(0,1fr);gap:6px 14px;align-items:center;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--soft)}
 .ring{position:relative;width:84px;height:84px;display:grid;place-content:center;text-align:center}
 .ring svg{position:absolute;inset:0;width:84px;height:84px;transform:rotate(-90deg)}
@@ -1161,7 +1163,10 @@ function renderPlan(){
   const n=P.meals.filter(M=>list.some(x=>x.plan===`${key}|${M.m}`)).length, C=2*Math.PI*26;
   const bar=(l,k,u,col)=>{const v=got[k],tg=P.tot[k],pct=Math.min(100,tg?v/tg*100:0),over=v>tg*1.1+(k==='cal'?0:1);
     return `<div class="cb"><span>${l}</span><i><b style="width:${pct}%;background:${over?'#fb7185':col}"></b></i><em>${k==='cal'?Math.round(v).toLocaleString():Math.round(v)}${u} / ${k==='cal'?Math.round(tg).toLocaleString():Math.round(tg)}${u}</em></div>`};
+  // Nutritionist: drink normally; fluids may only be cut, if needed, in the last 24-36 hours before weigh-in
+  const water=T>=2?'<b>Drink normally.</b> No fluid cutting yet.':'<b>Drink normally.</b> If you need to cut fluids, only in the last 24–36 hours before weigh-in, per your nutritionist.';
   box.innerHTML=`<div class="cph"><h2>Cut plan <span>T-${T}</span></h2><p>Weigh-in ${esc(when)}: ${esc(e.name)} · ${P.name} plan from your nutritionist</p></div>
+    <p class="cpw"><span aria-hidden="true">💧</span><span>${water}</span></p>
     <div class="cps"><div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="26" class="on" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-n/P.meals.length)}"/></svg><b>${n} of ${P.meals.length}</b><small>meals</small></div>
       <div class="bars">${bar('Calories','cal','','#22c55e')}${bar('Protein','p',' g','#38bdf8')}${bar('Carbs','c',' g','#a3e635')}${bar('Fat','f',' g','#f59e0b')}${bar('Fiber','fib',' g','#c084fc')}</div>
       <p class="cpf">From everything logged today vs. the plan's targets. ⇄ swaps a food for one with nearly the same numbers.</p></div>
