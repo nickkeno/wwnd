@@ -227,6 +227,18 @@ footer{margin-top:30px;font-size:14px;color:var(--mute)}
 .gb button[aria-pressed=true][data-v=ok]{background:color-mix(in srgb,#22c55e 26%,var(--bg))}
 .gb button[aria-pressed=true][data-v=meh]{background:color-mix(in srgb,#facc15 22%,var(--bg))}
 .gb button[aria-pressed=true][data-v=bad]{background:color-mix(in srgb,#f43f5e 26%,var(--bg))}
+.plan{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px}
+.plan h3{margin:0;font-size:20px}
+.plan .pt{margin:2px 0 0;font-size:13.5px;color:var(--mute)}
+.plan .pm{padding:10px 0 2px;border-top:1px solid var(--line);margin-top:10px}
+.plan .pmh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.plan .pmh b{font-size:16px}
+.plan .pmh button{font:700 14px Barlow,sans-serif;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.plan .pmh .done{color:#22c55e;font-weight:700;font-size:14px}
+.plan ul{margin:4px 0 0;padding-left:18px;font-size:15px}
+.plan li small{color:var(--mute)}
+.plan select{font:600 15px Barlow,sans-serif;width:100%;min-height:40px;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:0 8px}
+.plan .pf{margin:10px 0 0;font-size:13px;color:var(--mute)}
 .chips .w8{border-color:color-mix(in srgb,#f43f5e 55%,transparent)}
 .chips .w8::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#fb7185;margin-right:6px;vertical-align:1px}
 .gl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -300,6 +312,7 @@ footer{margin-top:30px;font-size:14px;color:var(--mute)}
 <section class="view" id="v-food" hidden>
   <div class="dayhead fday"><button class="x fnav" type="button" id="fPrev" aria-label="Previous day">‹</button><h2 id="fDay">Today</h2><button class="x fnav" type="button" id="fNext" aria-label="Next day">›</button></div>
   <div class="stat rs" id="fTot"></div>
+  <div id="fPlan"></div>
   <div class="ctl"><button class="btn go" type="button" id="fScan">Scan label or barcode</button><button class="btn plain" type="button" id="fType">Type it in</button></div>
   <input type="file" id="fFile" accept="image/*" capture="environment" hidden>
   <p class="hint" id="fMsg" role="status" aria-live="polite"></p>
@@ -1017,6 +1030,56 @@ function foodForm(e){
     <div class="row2"><button class="btn ink" type="button" data-fsave>Save</button><button class="btn plain" type="button" data-fcancel>Cancel</button></div>
   </div>`;
 }
+/* Nutritionist's weight-cut plans (ES Performance Nutrition). Numbers are copied from the plan sheets.
+   Days 5-3 before weigh-in: lower carb, moderate fiber. Days 2-1: lower carb and calories, low fiber.
+   Weigh-in day itself is the Fuel tab. Each food: [name, amount, grams, cal, carbs, protein, fat, fiber] */
+const CHICKEN=['Grilled chicken breast','4.5 oz cooked','128 g',193,0,39,4,0];
+const RCAKE=['Dark chocolate rice cake','34 g (check the package)','34 g',155,21,2,7,1];
+const BEANS=['Green beans, boiled','1 cup','125 g',44,5.9,2.4,0.35,4];
+const BEEF=['97% lean ground beef','5 oz cooked','142 g',248,0,42,7.7,0];
+const CUTPLAN={
+  A:{days:[5,4,3],title:'Lower carb, moderate fiber',tot:'about 1,260 cal · 129 g carbs · 116 g protein · 17 g fiber',meals:[
+    ['Breakfast','Breakfast',[['Frozen mixed berries','5 oz','142 g',56,11.6,1.2,0.6,5.8],['Vanilla low-fat Greek yogurt','1 cup','227 g',215,21.5,19.6,5.7,0]]],
+    ['Lunch','Lunch',[['Broccoli, boiled','1 cup chopped','156 g',55,6.1,3.7,0.6,5.1],['White rice, cooked','about 1½ cups','227 g',295,63,6.1,0.6,0.9],CHICKEN]],
+    ['Pre-training','Snacks',[RCAKE]],
+    ['Dinner','Dinner',[BEANS,BEEF]]]},
+  B:{days:[2,1],title:'Lower carb and calories, low fiber',tot:'about 1,150 cal · 76 g carbs · 115 g protein · 6 g fiber',meals:[
+    ['Breakfast','Breakfast',[['Whole eggs, cooked any way','4 large','200 g raw',286,1.4,25.1,19,0]]],
+    ['Lunch','Lunch',[['White rice, cooked','about 1 cup','170 g',221,47,4.6,0.5,0.7],CHICKEN]],
+    ['Pre-training','Snacks',[RCAKE]],
+    ['Dinner','Dinner',[BEANS,BEEF]]]},
+};
+let CUT=null;try{CUT=JSON.parse(localStorage.getItem('wwnd.cut'))}catch(e){}
+const saveCut=()=>{try{CUT?localStorage.setItem('wwnd.cut',JSON.stringify(CUT)):localStorage.removeItem('wwnd.cut')}catch(e){}};
+const daysTo=(a,b)=>Math.round((parseLocal(b)-parseLocal(a))/864e5);
+function renderPlan(){
+  const today=localDate();
+  if(CUT&&CUT.d<today){CUT=null;saveCut()} // weigh-in has passed
+  if(fEdit){$('fPlan').innerHTML='';return}
+  const up=sched().filter(e=>e.d>=today&&daysTo(today,e.d)<=21).slice(0,8);
+  const pick=`<select id="cutFor" aria-label="Weigh-in you're cutting for"><option value="">Not cutting weight</option>${up.map(e=>`<option value="${esc(e.d)}"${CUT&&CUT.d===e.d?' selected':''}>${esc(fmtDay(e.d))} · ${esc(e.name)}</option>`).join('')}${CUT&&!up.some(e=>e.d===CUT.d)?`<option value="${esc(CUT.d)}" selected>${esc(fmtDay(CUT.d))} · ${esc(CUT.name)}</option>`:''}</select>`;
+  if(!CUT){
+    const soon=up.find(e=>daysTo(today,e.d)<=6);
+    $('fPlan').innerHTML=fDay===today&&soon?`<div class="plan"><h3>Cutting for a weigh-in?</h3><p class="pt">Pick it and the nutritionist's plan shows up here 5 days out.</p>${pick}</div>`:'';
+    return;
+  }
+  const T=daysTo(fDay,CUT.d);
+  const key=Object.keys(CUTPLAN).find(k=>CUTPLAN[k].days.includes(T));
+  const head=`<p class="pt">Weigh-in: ${esc(CUT.name)}, ${esc(fmtDay(CUT.d))}</p>`;
+  if(!key){
+    const msg=T===0?'Weigh-in day. After you weigh in, the Fuel tab has your refuel plan.':T>5?`Plan starts ${esc(fmtDay((()=>{const d=parseLocal(CUT.d);d.setDate(d.getDate()-5);return localDate(d)})()))}, 5 days out.`:'';
+    $('fPlan').innerHTML=msg?`<div class="plan"><h3>${T===0?'Weigh-in day':`${T} days to weigh-in`}</h3>${head}<p class="pt">${msg}</p>${fDay===today?pick:''}</div>`:'';
+    return;
+  }
+  const P=CUTPLAN[key], list=FOOD[fDay]||[];
+  const meals=P.meals.map(([m,logM,foods],i)=>{
+    const tag=`${key}|${m}`, done=list.some(e=>e.plan===tag);
+    return `<div class="pm"><div class="pmh"><b>${m}</b>${done?'<span class="done">✓ Logged</span>':`<button type="button" data-plog="${i}">Ate it</button>`}</div><ul>${foods.map(f=>`<li>${esc(f[0])}: <b>${esc(f[1])}</b> <small>(${esc(f[2])} · ${f[3]} cal)</small></li>`).join('')}</ul></div>`;
+  }).join('');
+  $('fPlan').innerHTML=`<div class="plan"><h3>Nutritionist plan · ${T} day${T===1?'':'s'} out</h3><p class="pt">${P.title}: ${P.tot}</p>${head}${meals}
+    <p class="pf">Tap Ate it to log a meal with the plan's numbers. Ate something different? Log what you really ate instead.</p>${fDay===today?pick:''}</div>`;
+  $('fPlan').__plan={key,day:fDay};
+}
 function openFoodForm(e){fEdit=e;renderFood();const n=$('fName');if(n&&!n.value)n.focus();$('fform')?.scrollIntoView({block:'nearest'})}
 function renderFood(){
   const today=localDate(), list=FOOD[fDay]||[];
@@ -1026,6 +1089,7 @@ function renderFood(){
   list.forEach(e=>NUT.forEach(([k])=>tot[k]+=(Number(e.per[k])||0)*(Number(e.sv)||1)));
   $('fTot').innerHTML=NUT.map(([k,l,u])=>`<div class="tg"><b>${fmtN(k,tot[k])}<small>${k==='cal'?'':u}</small></b><span>${l}</span></div>`).join('');
   $('fForm').innerHTML=fEdit?foodForm(fEdit):'';
+  renderPlan();
   // recent foods: newest first, one per name; foods rated fine first, ones rated bad last and marked
   const GS=gutStats(), gs=e=>GS[e.name.trim().toLowerCase()];
   const seen=new Set(), rec=[];
@@ -1229,6 +1293,11 @@ function route(){
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
+document.addEventListener('change',e=>{
+  if(e.target.id!=='cutFor')return;
+  const d=e.target.value, ev=sched().find(x=>x.d===d);
+  CUT=d?{d,name:ev?ev.name:(CUT&&CUT.d===d?CUT.name:'Weigh-in')}:null;saveCut();renderFood();
+});
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='fuel'){location.hash='fuel';renderFuel()}});
 
 /* ---------- events ---------- */
@@ -1244,6 +1313,13 @@ $('lvl').addEventListener('click',e=>{const b=e.target.closest('[data-lvl]');if(
 document.addEventListener('click',e=>{
   if(e.target.closest('#useCut')){st.cut=cutFromLog();save();renderFuel();return}
   /* food log */
+  const pl=e.target.closest('[data-plog]');
+  if(pl){
+    const {key,day}=$('fPlan').__plan||{};if(!key)return;
+    const [m,logM,foods]=CUTPLAN[key].meals[+pl.dataset.plog], L=FOOD[day]||(FOOD[day]=[]), t=nowHM(), base=Date.now();
+    foods.forEach((f,i)=>L.push({id:(base+i).toString(36),t,name:f[0],sv:1,meal:logM,per:{cal:f[3],c:f[4],p:f[5],f:f[6],na:'',fib:f[7]},ss:`${f[1]} (${f[2]})`,plan:`${key}|${m}`}));
+    saveFood();renderFood();return;
+  }
   const fr=e.target.closest('[data-frecent]');
   if(fr){const s=$('fRecent').__rec[+fr.dataset.frecent];if(s)openFoodForm({name:s.name,per:{...s.per},ss:s.ss,sv:s.sv,meal:mealNow()});return}
   const fe=e.target.closest('[data-fedit]');
@@ -1259,6 +1335,7 @@ document.addEventListener('click',e=>{
     const sv=clamp(Number($('fSv').value)||1,0.25,20);
     const ent={id:fEdit.id||Date.now().toString(36),t:fEdit.t||nowHM(),name,sv,meal:$('fMeal').value,per,ss:fEdit.ss||''};
     if(fGut)ent.gut=fGut;
+    if(fEdit.plan)ent.plan=fEdit.plan;
     const L=FOOD[fDay]||(FOOD[fDay]=[]);const i=L.findIndex(y=>y.id===ent.id);
     if(i>=0)L[i]=ent;else L.push(ent);
     fEdit=null;saveFood();fMsg('');renderFood();return;
