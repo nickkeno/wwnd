@@ -227,18 +227,55 @@ footer{margin-top:30px;font-size:14px;color:var(--mute)}
 .gb button[aria-pressed=true][data-v=ok]{background:color-mix(in srgb,#22c55e 26%,var(--bg))}
 .gb button[aria-pressed=true][data-v=meh]{background:color-mix(in srgb,#facc15 22%,var(--bg))}
 .gb button[aria-pressed=true][data-v=bad]{background:color-mix(in srgb,#f43f5e 26%,var(--bg))}
-.plan{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px}
-.plan h3{margin:0;font-size:20px}
-.plan .pt{margin:2px 0 0;font-size:13.5px;color:var(--mute)}
-.plan .pm{padding:10px 0 2px;border-top:1px solid var(--line);margin-top:10px}
-.plan .pmh{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.plan .pmh b{font-size:16px}
-.plan .pmh button{font:700 14px Barlow,sans-serif;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
-.plan .pmh .done{color:#22c55e;font-weight:700;font-size:14px}
-.plan ul{margin:4px 0 0;padding-left:18px;font-size:15px}
-.plan li small{color:var(--mute)}
-.plan select{font:600 15px Barlow,sans-serif;width:100%;min-height:40px;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:0 8px}
-.plan .pf{margin:10px 0 0;font-size:13px;color:var(--mute)}
+#fTot[hidden]{display:none}
+.cph{margin-top:14px}
+.cph h2{margin:0;display:flex;align-items:center;gap:10px}
+.cph h2 span{font-size:15px;font-weight:800;letter-spacing:.02em;color:#0b0c0f;background:#22c55e;border-radius:999px;padding:3px 10px}
+.cph p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.cps{display:grid;grid-template-columns:84px minmax(0,1fr);gap:6px 14px;align-items:center;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--soft)}
+.ring{position:relative;width:84px;height:84px;display:grid;place-content:center;text-align:center}
+.ring svg{position:absolute;inset:0;width:84px;height:84px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke:var(--line);stroke-width:6}
+.ring circle.on{stroke:#22c55e;stroke-linecap:round;transition:stroke-dashoffset .4s}
+.ring b{font-size:16px;color:#22c55e;line-height:1}
+.ring small{font-size:11px;color:var(--mute)}
+.bars{display:grid;gap:7px}
+.cb{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}
+.cb span{color:var(--mute)}
+.cb i{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.cb i b{display:block;height:100%;border-radius:9px}
+.cb em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cpf{grid-column:1/-1;margin:6px 0 0;font-size:12.5px;color:var(--mute)}
+.cm{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;margin-top:10px;padding:14px 14px 14px 10px;border:1px solid var(--line);border-radius:18px}
+.cm.eaten{border-color:color-mix(in srgb,#22c55e 45%,var(--line))}
+.cmt{font-size:12px;font-weight:700;color:var(--mute);text-align:right;padding-top:4px;line-height:1.2}
+.cm.eaten .cmt{color:#22c55e}
+.cmh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cmh b{font-size:19px}
+.eb{font-size:12px;font-weight:700;color:#22c55e;background:color-mix(in srgb,#22c55e 15%,transparent);border-radius:999px;padding:3px 10px}
+.cms{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.cms .et{color:#22c55e;font-weight:700}
+.cmf{list-style:none;margin:8px 0 0;padding:0}
+.cmf li{padding:5px 0}
+.cfr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cfr span{font-size:15px;line-height:1.3}
+.cfr em{font-style:normal;color:var(--mute)}
+.swt{font-size:11px;font-weight:700;color:#38bdf8;border:1px solid color-mix(in srgb,#38bdf8 50%,transparent);border-radius:999px;padding:0 6px;vertical-align:1px}
+.swb{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--mute);font-size:15px;cursor:pointer;opacity:.75}
+.swb[aria-expanded="true"]{opacity:1;color:var(--ink);border-color:var(--mute)}
+.swl{margin:6px 0 2px;padding:8px;border-radius:12px;background:var(--soft);display:grid;gap:6px}
+.swl p{margin:0 2px;font-size:12px;color:var(--mute)}
+.swo{text-align:left;font:500 14px Barlow,sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer}
+.swo small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.swo[aria-pressed="true"]{border-color:#22c55e;box-shadow:inset 0 0 0 1px #22c55e}
+.cma{margin-top:10px;display:flex;gap:8px}
+.mk{font:700 15px Barlow,sans-serif;min-height:42px;padding:0 18px;border-radius:12px;border:0;background:#22c55e;color:#0b0c0f;cursor:pointer}
+.cma .btn{min-height:42px;font-size:15px}
+.cpn{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;display:grid;gap:2px}
+.cpn span{font-size:14px;color:var(--mute)}
+.cpn .link{justify-self:start}
+.cpx{margin:10px 0 0;text-align:center}
+.cpx .link{color:var(--mute);font-weight:500;font-size:13px}
 .chips .w8{border-color:color-mix(in srgb,#f43f5e 55%,transparent)}
 .chips .w8::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#fb7185;margin-right:6px;vertical-align:1px}
 .gl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -1031,54 +1068,107 @@ function foodForm(e){
   </div>`;
 }
 /* Nutritionist's weight-cut plans (ES Performance Nutrition). Numbers are copied from the plan sheets.
-   Days 5-3 before weigh-in: lower carb, moderate fiber. Days 2-1: lower carb and calories, low fiber.
-   Weigh-in day itself is the Fuel tab. Each food: [name, amount, grams, cal, carbs, protein, fat, fiber] */
-const CHICKEN=['Grilled chicken breast','4.5 oz cooked','128 g',193,0,39,4,0];
-const RCAKE=['Dark chocolate rice cake','34 g (check the package)','34 g',155,21,2,7,1];
-const BEANS=['Green beans, boiled','1 cup','125 g',44,5.9,2.4,0.35,4];
-const BEEF=['97% lean ground beef','5 oz cooked','142 g',248,0,42,7.7,0];
+   5-3 days before a weigh-in: plan A. 2-1 days before: plan B. Weigh-in day: the Fuel tab.
+   The days count down to the next meet on the schedule, so the plan follows the schedule by itself.
+   The sheets list vegetable carbs as net carbs (total minus fiber); substitutes use the same basis. */
+const fd=(id,n,a,g,cal,c,p,f,fib)=>({id,n,a,g,cal,c,p,f,fib});
+const CHICKEN=fd('chicken','Grilled chicken breast','4.5 oz cooked','128 g',193,0,39,4,0);
+const RCAKE=fd('rcake','Dark chocolate rice cake','34 g (check the package)','34 g',155,21,2,7,1);
+const BEANS=fd('beans','Green beans, boiled','1 cup','125 g',44,5.9,2.4,0.35,4);
+const BEEF=fd('beef','97% lean ground beef','5 oz cooked','142 g',248,0,42,7.7,0);
 const CUTPLAN={
-  A:{days:[5,4,3],title:'Lower carb, moderate fiber',tot:'about 1,260 cal · 129 g carbs · 116 g protein · 17 g fiber',meals:[
-    ['Breakfast','Breakfast',[['Frozen mixed berries','5 oz','142 g',56,11.6,1.2,0.6,5.8],['Vanilla low-fat Greek yogurt','1 cup','227 g',215,21.5,19.6,5.7,0]]],
-    ['Lunch','Lunch',[['Broccoli, boiled','1 cup chopped','156 g',55,6.1,3.7,0.6,5.1],['White rice, cooked','about 1½ cups','227 g',295,63,6.1,0.6,0.9],CHICKEN]],
-    ['Pre-training','Snacks',[RCAKE]],
-    ['Dinner','Dinner',[BEANS,BEEF]]]},
-  B:{days:[2,1],title:'Lower carb and calories, low fiber',tot:'about 1,150 cal · 76 g carbs · 115 g protein · 6 g fiber',meals:[
-    ['Breakfast','Breakfast',[['Whole eggs, cooked any way','4 large','200 g raw',286,1.4,25.1,19,0]]],
-    ['Lunch','Lunch',[['White rice, cooked','about 1 cup','170 g',221,47,4.6,0.5,0.7],CHICKEN]],
-    ['Pre-training','Snacks',[RCAKE]],
-    ['Dinner','Dinner',[BEANS,BEEF]]]},
+  A:{days:[5,4,3],name:'Moderate fiber',meals:[
+    {m:'Breakfast',log:'Breakfast',when:'Morning',foods:[fd('berries','Frozen mixed berries','5 oz','142 g',56,11.6,1.2,0.6,5.8),fd('yogurt','Vanilla low-fat Greek yogurt','1 cup','227 g',215,21.5,19.6,5.7,0)]},
+    {m:'Lunch',log:'Lunch',when:'Midday',foods:[fd('broccoli','Broccoli, boiled','1 cup chopped','156 g',55,6.1,3.7,0.6,5.1),fd('riceA','White rice, cooked','about 1½ cups','227 g',295,63,6.1,0.6,0.9),CHICKEN]},
+    {m:'Pre-training',log:'Snacks',when:'Before practice',foods:[RCAKE]},
+    {m:'Dinner',log:'Dinner',when:'Evening',foods:[BEANS,BEEF]}]},
+  B:{days:[2,1],name:'Low fiber',meals:[
+    {m:'Breakfast',log:'Breakfast',when:'Morning',foods:[fd('eggs','Whole eggs, cooked any way','4 large','200 g raw',286,1.4,25.1,19,0)]},
+    {m:'Lunch',log:'Lunch',when:'Midday',foods:[fd('riceB','White rice, cooked','about 1 cup','170 g',221,47,4.6,0.5,0.7),CHICKEN]},
+    {m:'Pre-training',log:'Snacks',when:'Before practice',foods:[RCAKE]},
+    {m:'Dinner',log:'Dinner',when:'Evening',foods:[BEANS,BEEF]}]},
 };
-let CUT=null;try{CUT=JSON.parse(localStorage.getItem('wwnd.cut'))}catch(e){}
-const saveCut=()=>{try{CUT?localStorage.setItem('wwnd.cut',JSON.stringify(CUT)):localStorage.removeItem('wwnd.cut')}catch(e){}};
+const MAC=['cal','p','c','f','fib'];
+const sumF=fs=>{const t={};MAC.forEach(k=>t[k]=fs.reduce((s,f)=>s+(Number(f[k])||0),0));return t};
+Object.values(CUTPLAN).forEach(P=>P.tot=sumF(P.meals.flatMap(x=>x.foods)));
+/* Swaps: foods that match the original's calories, carbs, protein, fat and fiber closely (see research notes).
+   A food with no close match has no swap. */
+const sb=(n,a,g,cal,c,p,f,fib,na)=>({n,a,g,cal,c,p,f,fib,na});
+const SUBS={
+  // USDA SR Legacy values (FDC IDs in the research notes); portions are cooked weights
+  chicken:[sb('Tilapia, baked or grilled','5.3 oz cooked','150 g',192,0,39.3,4,0,84),
+           sb('Turkey breast, roasted, skinless','4.75 oz cooked','135 g',184,0,39.8,2.7,0,154)],
+  beef:[sb('Beef eye of round, lean, roasted','5.3 oz cooked','150 g',245,0,44.8,5.9,0,101),
+        sb('Pork tenderloin, lean, roasted (plain, not "enhanced")','6 oz cooked','170 g',244,0,44.5,6,0,96)],
+  eggs:[sb('Liquid whole eggs (carton)','about 4 eggs’ worth','195 g',286,2,24,19.4,0,251)],
+  riceA:[sb('Medium-grain white rice (Calrose), cooked','about 1¼ cups','227 g',295,64.9,5.4,0.5,0.7,0)],
+  riceB:[sb('Medium-grain white rice (Calrose), cooked','a little under 1 cup','170 g',221,48.6,4.1,0.4,0.5,0)],
+  berries:[sb('Raspberries','about ⅞ cup','108 g',56,12.8,1.3,0.7,7,1),
+           sb('Blackberries','about 1 cup','130 g',56,12.5,1.8,0.6,6.9,1)],
+  yogurt:[sb('FAGE Total 2% plain Greek yogurt + 1 Tbsp honey','¾ cup + 2 Tbsp yogurt, 1 Tbsp honey','198 g + 21 g',204,23.1,19.9,4.1,0,65)],
+  // vegetables: carbs are net carbs, like the plan sheet
+  broccoli:[sb('Brussels sprouts, boiled','about 1 cup','155 g',56,7,4,0.8,4,395),
+            sb('Cauliflower, boiled','about 2 cups','240 g',55,4.3,4.4,1.1,5.5,581)],
+  beans:[sb('Brussels sprouts, boiled','about ¾ cup','125 g',45,5.6,3.2,0.6,3.3,320)],
+  // rcake: no close match found
+};
+let SWAP={};try{SWAP=JSON.parse(localStorage.getItem('wwnd.swap'))||{}}catch(e){}
+let SKIPCUT=[];try{SKIPCUT=JSON.parse(localStorage.getItem('wwnd.skipcut'))||[]}catch(e){}
+const saveSwap=()=>{const old=localDate(new Date(Date.now()-14*864e5));Object.keys(SWAP).forEach(d=>{if(d<old)delete SWAP[d]});try{localStorage.setItem('wwnd.swap',JSON.stringify(SWAP))}catch(e){}};
+const saveSkip=()=>{SKIPCUT=SKIPCUT.filter(d=>d>=localDate()).slice(-20);try{localStorage.setItem('wwnd.skipcut',JSON.stringify(SKIPCUT))}catch(e){}};
 const daysTo=(a,b)=>Math.round((parseLocal(b)-parseLocal(a))/864e5);
+let openSwap='';
+// The meet he weighs in for next, counted from a given day (0 = that day is a meet day)
+function nextWeighIn(day){
+  for(const e of sched()){if((e.end||e.d)<day)continue;return {e,T:Math.max(0,daysTo(day,e.d))}}
+  return null;
+}
+function planFoods(key,i,day){
+  const sw=SWAP[day]||{};
+  return CUTPLAN[key].meals[i].foods.map((f,j)=>{const s=(SUBS[f.id]||[])[sw[`${key}|${i}|${j}`]];return s?{...s,orig:f,swapped:true}:{...f,orig:f}});
+}
+const r1=v=>Math.round(v*10)/10, macLine=t=>`${Math.round(t.cal)} cal · ${Math.round(t.p)} g protein · ${Math.round(t.c)} g carbs · ${Math.round(t.f)} g fat`;
 function renderPlan(){
-  const today=localDate();
-  if(CUT&&CUT.d<today){CUT=null;saveCut()} // weigh-in has passed
-  if(fEdit){$('fPlan').innerHTML='';return}
-  const up=sched().filter(e=>e.d>=today&&daysTo(today,e.d)<=21).slice(0,8);
-  const pick=`<select id="cutFor" aria-label="Weigh-in you're cutting for"><option value="">Not cutting weight</option>${up.map(e=>`<option value="${esc(e.d)}"${CUT&&CUT.d===e.d?' selected':''}>${esc(fmtDay(e.d))} · ${esc(e.name)}</option>`).join('')}${CUT&&!up.some(e=>e.d===CUT.d)?`<option value="${esc(CUT.d)}" selected>${esc(fmtDay(CUT.d))} · ${esc(CUT.name)}</option>`:''}</select>`;
-  if(!CUT){
-    const soon=up.find(e=>daysTo(today,e.d)<=6);
-    $('fPlan').innerHTML=fDay===today&&soon?`<div class="plan"><h3>Cutting for a weigh-in?</h3><p class="pt">Pick it and the nutritionist's plan shows up here 5 days out.</p>${pick}</div>`:'';
-    return;
-  }
-  const T=daysTo(fDay,CUT.d);
+  const box=$('fPlan');$('fTot').hidden=false;
+  if(fEdit){box.innerHTML='';return}
+  const nx=nextWeighIn(fDay);
+  if(!nx){box.innerHTML='';return}
+  const {e,T}=nx, when=T===1?'tomorrow':`${fmtDay(e.d)}`;
+  if(T===0){box.innerHTML=`<div class="cpn"><b>Weigh-in day: ${esc(e.name)}</b><span>After you weigh in, the Fuel tab has your refuel plan.</span><a class="link" href="#fuel">Open Fuel</a></div>`;return}
   const key=Object.keys(CUTPLAN).find(k=>CUTPLAN[k].days.includes(T));
-  const head=`<p class="pt">Weigh-in: ${esc(CUT.name)}, ${esc(fmtDay(CUT.d))}</p>`;
-  if(!key){
-    const msg=T===0?'Weigh-in day. After you weigh in, the Fuel tab has your refuel plan.':T>5?`Plan starts ${esc(fmtDay((()=>{const d=parseLocal(CUT.d);d.setDate(d.getDate()-5);return localDate(d)})()))}, 5 days out.`:'';
-    $('fPlan').innerHTML=msg?`<div class="plan"><h3>${T===0?'Weigh-in day':`${T} days to weigh-in`}</h3>${head}<p class="pt">${msg}</p>${fDay===today?pick:''}</div>`:'';
-    return;
-  }
+  if(!key){const s=new Date(parseLocal(e.d));s.setDate(s.getDate()-5);box.innerHTML=`<div class="cpn"><b>Next weigh-in: ${esc(e.name)}, ${esc(fmtDay(e.d))}</b><span>Cut plan starts ${esc(fmtDay(localDate(s)))} (T-5).</span></div>`;return}
+  if(SKIPCUT.includes(e.d)){box.innerHTML=`<div class="cpn"><b>T-${T} · not cutting for ${esc(e.name)}</b><span>The cut plan is hidden for this meet.</span><button class="link" type="button" data-cutskip="">Show the plan</button></div>`;return}
   const P=CUTPLAN[key], list=FOOD[fDay]||[];
-  const meals=P.meals.map(([m,logM,foods],i)=>{
-    const tag=`${key}|${m}`, done=list.some(e=>e.plan===tag);
-    return `<div class="pm"><div class="pmh"><b>${m}</b>${done?'<span class="done">✓ Logged</span>':`<button type="button" data-plog="${i}">Ate it</button>`}</div><ul>${foods.map(f=>`<li>${esc(f[0])}: <b>${esc(f[1])}</b> <small>(${esc(f[2])} · ${f[3]} cal)</small></li>`).join('')}</ul></div>`;
+  const got={};MAC.forEach(k=>got[k]=list.reduce((s,x)=>s+(Number(x.per[k])||0)*(Number(x.sv)||1),0));
+  const meals=P.meals.map((M,i)=>{
+    const tag=`${key}|${M.m}`, ate=list.filter(x=>x.plan===tag), done=ate.length>0;
+    const fs=done?ate.map(x=>({n:x.name,a:x.ss||'',cal:x.per.cal,p:x.per.p,c:x.per.c,f:x.per.f,fib:x.per.fib,swapped:x.swapped})):planFoods(key,i,fDay);
+    const t=sumF(fs);
+    const items=fs.map((f,j)=>{
+      const subs=done?[]:SUBS[f.orig.id]||[], id=`${i}|${j}`, open=openSwap===`${key}|${fDay}|${id}`;
+      const cur=(SWAP[fDay]||{})[`${key}|${i}|${j}`];
+      const opt=(s,k)=>`<button type="button" class="swo" data-swpick="${id}|${k}" aria-pressed="${(cur??-1)===k}"><b>${esc(s.n)}</b> · ${esc(s.a)}<small>${macLine(s)}${s.fib?` · ${r1(s.fib)} g fiber`:''}</small></button>`;
+      return `<li><div class="cfr"><span><b>${esc(f.n)}</b> <em>${esc(f.a)}</em>${f.swapped?' <small class="swt">swap</small>':''}</span>${subs.length?`<button type="button" class="swb" data-swap="${id}" aria-expanded="${open}" aria-label="Swap ${esc(f.n)}">⇄</button>`:''}</div>
+        ${open?`<div class="swl"><p>Close match on calories, carbs, protein, fat and fiber:</p>${opt(f.orig,-1)}${subs.map((s,k)=>opt(s,k)).join('')}</div>`:''}</li>`;
+    }).join('');
+    return `<div class="cm${done?' eaten':''}"><div class="cmt">${M.when}</div><div class="cmb">
+      <div class="cmh"><b>${M.m}</b>${done?'<span class="eb">Eaten</span>':''}</div>
+      <p class="cms">${done?`<span class="et">Eaten ${esc(fmtT(ate[0].t))}</span> · `:''}${macLine(t)}</p>
+      <ul class="cmf">${items}</ul>
+      <div class="cma">${done?`<button type="button" class="btn plain" data-punlog="${i}">Undo</button>`:`<button type="button" class="mk" data-plog="${i}">Mark eaten</button>`}</div>
+    </div></div>`;
   }).join('');
-  $('fPlan').innerHTML=`<div class="plan"><h3>Nutritionist plan · ${T} day${T===1?'':'s'} out</h3><p class="pt">${P.title}: ${P.tot}</p>${head}${meals}
-    <p class="pf">Tap Ate it to log a meal with the plan's numbers. Ate something different? Log what you really ate instead.</p>${fDay===today?pick:''}</div>`;
-  $('fPlan').__plan={key,day:fDay};
+  const n=P.meals.filter(M=>list.some(x=>x.plan===`${key}|${M.m}`)).length, C=2*Math.PI*26;
+  const bar=(l,k,u,col)=>{const v=got[k],tg=P.tot[k],pct=Math.min(100,tg?v/tg*100:0),over=v>tg*1.1+(k==='cal'?0:1);
+    return `<div class="cb"><span>${l}</span><i><b style="width:${pct}%;background:${over?'#fb7185':col}"></b></i><em>${k==='cal'?Math.round(v).toLocaleString():Math.round(v)}${u} / ${k==='cal'?Math.round(tg).toLocaleString():Math.round(tg)}${u}</em></div>`};
+  box.innerHTML=`<div class="cph"><h2>Cut plan <span>T-${T}</span></h2><p>Weigh-in ${esc(when)}: ${esc(e.name)} · ${P.name} plan from your nutritionist</p></div>
+    <div class="cps"><div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="26" class="on" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-n/P.meals.length)}"/></svg><b>${n} of ${P.meals.length}</b><small>meals</small></div>
+      <div class="bars">${bar('Calories','cal','','#22c55e')}${bar('Protein','p',' g','#38bdf8')}${bar('Carbs','c',' g','#a3e635')}${bar('Fat','f',' g','#f59e0b')}${bar('Fiber','fib',' g','#c084fc')}</div>
+      <p class="cpf">From everything logged today vs. the plan's targets. ⇄ swaps a food for one with nearly the same numbers.</p></div>
+    ${meals}
+    <p class="cpx"><button class="link" type="button" data-cutskip="${esc(e.d)}">Not cutting for this meet? Hide the plan</button></p>`;
+  box.__plan={key,day:fDay};
+  $('fTot').hidden=true;
 }
 function openFoodForm(e){fEdit=e;renderFood();const n=$('fName');if(n&&!n.value)n.focus();$('fform')?.scrollIntoView({block:'nearest'})}
 function renderFood(){
@@ -1293,11 +1383,7 @@ function route(){
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
-document.addEventListener('change',e=>{
-  if(e.target.id!=='cutFor')return;
-  const d=e.target.value, ev=sched().find(x=>x.d===d);
-  CUT=d?{d,name:ev?ev.name:(CUT&&CUT.d===d?CUT.name:'Weigh-in')}:null;saveCut();renderFood();
-});
+try{localStorage.removeItem('wwnd.cut')}catch(e){} // the old pick-a-meet setting; the plan now follows the schedule
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='fuel'){location.hash='fuel';renderFuel()}});
 
 /* ---------- events ---------- */
@@ -1316,10 +1402,28 @@ document.addEventListener('click',e=>{
   const pl=e.target.closest('[data-plog]');
   if(pl){
     const {key,day}=$('fPlan').__plan||{};if(!key)return;
-    const [m,logM,foods]=CUTPLAN[key].meals[+pl.dataset.plog], L=FOOD[day]||(FOOD[day]=[]), t=nowHM(), base=Date.now();
-    foods.forEach((f,i)=>L.push({id:(base+i).toString(36),t,name:f[0],sv:1,meal:logM,per:{cal:f[3],c:f[4],p:f[5],f:f[6],na:'',fib:f[7]},ss:`${f[1]} (${f[2]})`,plan:`${key}|${m}`}));
+    const i=+pl.dataset.plog, M=CUTPLAN[key].meals[i], L=FOOD[day]||(FOOD[day]=[]), t=day===localDate()?nowHM():'12:00', base=Date.now();
+    planFoods(key,i,day).forEach((f,j)=>{const x={id:(base+j).toString(36),t,name:f.n,sv:1,meal:M.log,per:{cal:f.cal,c:f.c,p:f.p,f:f.f,na:f.na??'',fib:f.fib},ss:`${f.a} (${f.g})`,plan:`${key}|${M.m}`};if(f.swapped)x.swapped=true;L.push(x)});
+    openSwap='';saveFood();renderFood();return;
+  }
+  const pu=e.target.closest('[data-punlog]');
+  if(pu){
+    const {key,day}=$('fPlan').__plan||{};if(!key)return;
+    const tag=`${key}|${CUTPLAN[key].meals[+pu.dataset.punlog].m}`;
+    FOOD[day]=(FOOD[day]||[]).filter(x=>x.plan!==tag);if(!FOOD[day].length)delete FOOD[day];
     saveFood();renderFood();return;
   }
+  const sb=e.target.closest('[data-swap]');
+  if(sb){const {key,day}=$('fPlan').__plan||{};const id=`${key}|${day}|${sb.dataset.swap}`;openSwap=openSwap===id?'':id;renderFood();return}
+  const sp=e.target.closest('[data-swpick]');
+  if(sp){
+    const {key,day}=$('fPlan').__plan||{};if(!key)return;
+    const [i,j,k]=sp.dataset.swpick.split('|').map(Number), d=SWAP[day]||(SWAP[day]={});
+    if(k<0)delete d[`${key}|${i}|${j}`];else d[`${key}|${i}|${j}`]=k;
+    openSwap='';saveSwap();renderFood();return;
+  }
+  const cs=e.target.closest('[data-cutskip]');
+  if(cs){const d=cs.dataset.cutskip;if(d)SKIPCUT.push(d);else{const nx=nextWeighIn(fDay);SKIPCUT=SKIPCUT.filter(x=>x!==nx?.e.d)}saveSkip();renderFood();return}
   const fr=e.target.closest('[data-frecent]');
   if(fr){const s=$('fRecent').__rec[+fr.dataset.frecent];if(s)openFoodForm({name:s.name,per:{...s.per},ss:s.ss,sv:s.sv,meal:mealNow()});return}
   const fe=e.target.closest('[data-fedit]');
